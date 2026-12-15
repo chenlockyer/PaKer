@@ -1,0 +1,471 @@
+{
+  "schemaVersion": 2,
+  "publishRevision": 1,
+  "id": "storm-outpost",
+  "name": {
+    "zh": "暴风哨站",
+    "en": "Storm Outpost"
+  },
+  "description": {
+    "zh": "自由搭建哨站，顶住 8 秒强风后再承受 0.55 千克的落物。",
+    "en": "Design an outpost for 8 seconds of strong wind followed by a 0.55 kg impact."
+  },
+  "origin": "official",
+  "requiresBlueprintMatch": false,
+  "author": "PaKer",
+  "tags": [
+    "官方",
+    "关卡",
+    "第六章 · 云端之城"
+  ],
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "status": "published",
+  "sourceBlueprintId": "storm-outpost_blueprint",
+  "embeddedBlueprint": {
+    "schemaVersion": 2,
+    "id": "storm-outpost_blueprint",
+    "name": "暴风哨站",
+    "description": "自由搭建哨站，顶住 8 秒强风后再承受 0.55 千克的落物。",
+    "author": "PaKer",
+    "category": "challenge",
+    "tags": [
+      "官方",
+      "关卡",
+      "第六章 · 云端之城"
+    ],
+    "createdAt": "2026-12-16T00:00:00.000Z",
+    "updatedAt": "2026-12-16T00:00:00.000Z",
+    "cardSize": "BRIDGE",
+    "cardDimensions": {
+      "width": 1.8,
+      "height": 2.8,
+      "thickness": 0.02
+    },
+    "cardCount": 11,
+    "coordinateSpace": "structure-local",
+    "status": "published",
+    "tolerances": {
+      "horizontal": 0.32,
+      "height": 0.22,
+      "rotationDegrees": 10,
+      "nearHorizontal": 0.62,
+      "nearHeight": 0.46,
+      "nearRotationDegrees": 28
+    },
+    "steps": [
+      {
+        "id": "floor_1_step",
+        "order": 0,
+        "title": "塔身第 1 层支撑",
+        "description": "左右各搭一组 A 字架，两条脊线平行。",
+        "cardIds": [
+          "floor_1_p1_a",
+          "floor_1_p1_b",
+          "floor_1_p2_a",
+          "floor_1_p2_b"
+        ],
+        "freezeDuringBuild": false,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "short_edge_right_10"
+      },
+      {
+        "id": "floor_1_deck_step",
+        "order": 1,
+        "title": "塔身第 1 层横梁",
+        "description": "横梁长边朝前后，左右各压住一道脊线。",
+        "cardIds": [
+          "floor_1_deck"
+        ],
+        "freezeDuringBuild": false,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "flat_portrait"
+      },
+      {
+        "id": "floor_3_step",
+        "order": 2,
+        "title": "塔身第 2 层支撑",
+        "description": "前后各搭一组 A 字架，让四条底边保持平行。",
+        "cardIds": [
+          "floor_3_p1_a",
+          "floor_3_p1_b",
+          "floor_3_p2_a",
+          "floor_3_p2_b"
+        ],
+        "freezeDuringBuild": false,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "short_edge_backward_10"
+      },
+      {
+        "id": "floor_3_deck_step",
+        "order": 3,
+        "title": "塔身第 2 层横梁",
+        "description": "横梁长边朝左右，前后两侧均匀受力。",
+        "cardIds": [
+          "floor_3_deck"
+        ],
+        "freezeDuringBuild": false,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "flat_landscape"
+      },
+      {
+        "id": "shield_step",
+        "order": 4,
+        "title": "十字顶板",
+        "description": "再平铺一张牌，与下方顶板交叉，接住正中的落物。",
+        "cardIds": [
+          "shield"
+        ],
+        "freezeDuringBuild": false,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "flat_portrait"
+      }
+    ],
+    "snapshot": {
+      "capturedAt": "2026-12-16T00:00:00.000Z",
+      "source": "live-physics",
+      "originWorld": [
+        0,
+        0,
+        0
+      ],
+      "bounds": {
+        "min": [
+          -1.4,
+          0,
+          -1.4
+        ],
+        "max": [
+          1.4,
+          5.58667,
+          1.4
+        ],
+        "size": [
+          2.8,
+          5.58667,
+          2.8
+        ]
+      },
+      "cards": [
+        {
+          "id": "floor_1_p1_a",
+          "order": 0,
+          "position": [
+            -0.87357,
+            1.38047,
+            0
+          ],
+          "quaternion": [
+            0.541675,
+            0.454519,
+            0.541675,
+            -0.454519
+          ],
+          "suit": "spades",
+          "rank": "A",
+          "color": "black"
+        },
+        {
+          "id": "floor_1_p1_b",
+          "order": 1,
+          "position": [
+            -0.36643,
+            1.38047,
+            0
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            -0.454519,
+            0.541675
+          ],
+          "suit": "hearts",
+          "rank": "2",
+          "color": "red"
+        },
+        {
+          "id": "floor_1_p2_a",
+          "order": 2,
+          "position": [
+            0.36643,
+            1.38047,
+            0
+          ],
+          "quaternion": [
+            0.541675,
+            0.454519,
+            0.541675,
+            -0.454519
+          ],
+          "suit": "clubs",
+          "rank": "3",
+          "color": "black"
+        },
+        {
+          "id": "floor_1_p2_b",
+          "order": 3,
+          "position": [
+            0.87357,
+            1.38047,
+            0
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            -0.454519,
+            0.541675
+          ],
+          "suit": "diamonds",
+          "rank": "4",
+          "color": "red"
+        },
+        {
+          "id": "floor_1_deck",
+          "order": 4,
+          "position": [
+            0,
+            2.77213,
+            0
+          ],
+          "quaternion": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "suit": "spades",
+          "rank": "5",
+          "color": "black"
+        },
+        {
+          "id": "floor_3_p1_a",
+          "order": 5,
+          "position": [
+            0,
+            4.1638,
+            -0.87356
+          ],
+          "quaternion": [
+            0,
+            0.642788,
+            0.766044,
+            0
+          ],
+          "suit": "hearts",
+          "rank": "6",
+          "color": "red"
+        },
+        {
+          "id": "floor_3_p1_b",
+          "order": 6,
+          "position": [
+            0,
+            4.1638,
+            -0.36644
+          ],
+          "quaternion": [
+            0,
+            0.766044,
+            0.642788,
+            0
+          ],
+          "suit": "clubs",
+          "rank": "7",
+          "color": "black"
+        },
+        {
+          "id": "floor_3_p2_a",
+          "order": 7,
+          "position": [
+            0,
+            4.1638,
+            0.36644
+          ],
+          "quaternion": [
+            0,
+            0.642788,
+            0.766044,
+            0
+          ],
+          "suit": "diamonds",
+          "rank": "8",
+          "color": "red"
+        },
+        {
+          "id": "floor_3_p2_b",
+          "order": 8,
+          "position": [
+            0,
+            4.1638,
+            0.87356
+          ],
+          "quaternion": [
+            0,
+            0.766044,
+            0.642788,
+            0
+          ],
+          "suit": "spades",
+          "rank": "9",
+          "color": "black"
+        },
+        {
+          "id": "floor_3_deck",
+          "order": 9,
+          "position": [
+            0,
+            5.55547,
+            0
+          ],
+          "quaternion": [
+            0,
+            0.707107,
+            0,
+            0.707107
+          ],
+          "suit": "hearts",
+          "rank": "10",
+          "color": "red"
+        },
+        {
+          "id": "shield",
+          "order": 10,
+          "position": [
+            0,
+            5.57667,
+            0
+          ],
+          "quaternion": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "suit": "clubs",
+          "rank": "J",
+          "color": "black"
+        }
+      ]
+    }
+  },
+  "blueprintChecksum": "fnv1a-63af437e",
+  "maxCards": 15,
+  "minCards": 9,
+  "heightMultiplier": 2.6,
+  "testDuration": 8,
+  "testType": "WIND",
+  "windStrength": 0.07,
+  "testStages": [
+    {
+      "id": "storm-outpost_stage_1",
+      "name": "风力测试",
+      "testType": "WIND",
+      "duration": 8,
+      "windStrength": 0.07
+    },
+    {
+      "id": "storm-outpost_stage_2",
+      "name": "落物冲击",
+      "testType": "WEIGHT_DROP",
+      "duration": 5,
+      "weightMass": 0.55,
+      "weightDropOffset": 1.7
+    }
+  ],
+  "tutorial": {
+    "enabled": true,
+    "displayMode": "first-time",
+    "skippable": true,
+    "entryDurationMs": 3800,
+    "entryTitle": {
+      "zh": "暴风哨站",
+      "en": "Storm Outpost"
+    },
+    "entrySubtitle": {
+      "zh": "顶上交叉铺两张平牌，瞄准落点加固。",
+      "en": "Cross two flat cards on top to reinforce the point of impact."
+    },
+    "cues": [
+      {
+        "id": "cue_height",
+        "kind": "height",
+        "enabled": true,
+        "text": {
+          "zh": "自由搭建到 4.6 米",
+          "en": "Build freely to 4.6 m"
+        },
+        "target": {
+          "type": "world",
+          "position": [
+            0,
+            4.6,
+            0
+          ]
+        },
+        "highlight": "pulse",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "pulse",
+            "text": {
+              "zh": "顶上交叉铺两张平牌，瞄准落点加固。",
+              "en": "Cross two flat cards on top to reinforce the point of impact."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "targetHeight": 4.6
+      },
+      {
+        "id": "cue_test",
+        "kind": "test-start",
+        "enabled": true,
+        "text": {
+          "zh": "检查支点，开始测试",
+          "en": "Check the supports and start the test"
+        },
+        "target": {
+          "type": "control",
+          "control": "test"
+        },
+        "highlight": "arrow",
+        "hints": [],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        }
+      },
+      {
+        "id": "cue_success",
+        "kind": "test-success",
+        "enabled": true,
+        "text": {
+          "zh": "结构稳住了！",
+          "en": "The structure held!"
+        },
+        "target": {
+          "type": "none"
+        },
+        "highlight": "pulse",
+        "hints": [],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        }
+      }
+    ]
+  },
+  "scoring": {
+    "baseScore": 650,
+    "unusedCardBonus": 50,
+    "heightBonus": 100
+  },
+  "verification": {
+    "passed": true,
+    "playtestedAt": "2026-12-16T00:00:00.000Z",
+    "blueprintChecksum": "fnv1a-63af437e"
+  }
+}

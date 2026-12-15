@@ -34,6 +34,9 @@ const CATEGORY_BY_CHAPTER = {
   'chapter-foundations': 'tutorial',
   'chapter-trials': 'challenge',
   'chapter-mastery': 'architecture',
+  'chapter-roofs': 'architecture',
+  'chapter-spans': 'architecture',
+  'chapter-skyline': 'challenge',
 };
 const SUITS = ['spades', 'hearts', 'clubs', 'diamonds'];
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
@@ -51,7 +54,7 @@ const checksumBlueprint = blueprint => {
 const chapterOf = id => CHAPTERS.find(chapter => chapter.levelIds.includes(id));
 
 /** Blueprint snapshot exactly as createBlueprintSnapshot would capture it. */
-const buildSnapshot = cards => {
+const buildSnapshot = (cards, capturedAt) => {
   const corners = cards.flatMap(card => boxCorners(card.position, card.quaternion, card.dimensions));
   const min = [Infinity, Infinity, Infinity];
   const max = [-Infinity, -Infinity, -Infinity];
@@ -65,7 +68,7 @@ const buildSnapshot = cards => {
   const localMin = min.map((value, axis) => value - origin[axis]);
   const localMax = max.map((value, axis) => value - origin[axis]);
   return {
-    capturedAt: CREATED_AT,
+    capturedAt,
     source: 'live-physics',
     originWorld: roundTuple(origin, 5),
     bounds: {
@@ -89,7 +92,7 @@ const buildSnapshot = cards => {
   };
 };
 
-const assignSteps = (cards, stepMetadata) => {
+const assignSteps = (cards, stepMetadata, freezeDuringBuild = false) => {
   const metaByKey = new Map(stepMetadata.map(step => [step.key, step]));
   const grouped = new Map(stepMetadata.map(step => [step.key, []]));
   cards.forEach(card => {
@@ -106,7 +109,7 @@ const assignSteps = (cards, stepMetadata) => {
       title: step.title.zh,
       description: step.description.zh,
       cardIds,
-      freezeDuringBuild: false,
+      freezeDuringBuild,
       releasePhysicsAfterStep: false,
       recommendedPresetId: metaByKey.get(step.key).preset,
     };
@@ -122,8 +125,9 @@ const decorateCards = (cards, offset = 0) => cards.map((card, index) => ({
 
 const assembleLevel = (level, structure) => {
   const cards = decorateCards(structure.cards);
-  const steps = assignSteps(structure.cards, structure.steps);
-  const snapshot = buildSnapshot(cards);
+  const steps = assignSteps(structure.cards, structure.steps, level.freezeDuringBuild);
+  const createdAt = level.createdAt ?? CREATED_AT;
+  const snapshot = buildSnapshot(cards, createdAt);
   const chapter = chapterOf(level.id);
   const tags = ['官方', '关卡', ...(chapter?.name.zh ? [chapter.name.zh] : [])];
   const blueprint = {
@@ -134,8 +138,8 @@ const assembleLevel = (level, structure) => {
     author: 'PaKer',
     category: CATEGORY_BY_CHAPTER[chapter?.id] ?? 'tutorial',
     tags,
-    createdAt: CREATED_AT,
-    updatedAt: CREATED_AT,
+    createdAt,
+    updatedAt: createdAt,
     cardSize: CARD_SIZE,
     cardDimensions: {
       width: CARD_SIZES[CARD_SIZE].width,
@@ -152,7 +156,7 @@ const assembleLevel = (level, structure) => {
   const blueprintChecksum = checksumBlueprint(blueprint);
   const firstStage = level.stages[0];
   const tutorialCues = typeof level.tutorial.cues === 'function'
-    ? level.tutorial.cues({ stepCount: steps.length, targetHeight: level.targetHeight })
+    ? level.tutorial.cues({ steps: structure.steps, stepCount: steps.length, targetHeight: level.targetHeight })
     : level.tutorial.cues;
   return {
     schemaVersion: 2,
@@ -164,8 +168,8 @@ const assembleLevel = (level, structure) => {
     requiresBlueprintMatch: level.requiresBlueprintMatch,
     author: 'PaKer',
     tags,
-    createdAt: CREATED_AT,
-    updatedAt: CREATED_AT,
+    createdAt,
+    updatedAt: createdAt,
     status: 'published',
     sourceBlueprintId: blueprint.id,
     embeddedBlueprint: blueprint,
@@ -203,7 +207,7 @@ const assembleLevel = (level, structure) => {
     },
     verification: {
       passed: true,
-      playtestedAt: CREATED_AT,
+      playtestedAt: createdAt,
       blueprintChecksum,
     },
   };
@@ -233,9 +237,9 @@ const findings = [];
 const failures = [];
 
 const verifyLevel = async (level, assembled) => {
-  const structure = level.structure ? buildLevelStructure(level.structure) : null;
-  if (!structure) throw new Error(`Level ${level.id} has no structure`);
-  const cards = structure.cards;
+  // Verify the rounded positions and quaternions that players actually load.
+  const { snapshot, cardDimensions } = assembled.embeddedBlueprint;
+  const cards = snapshot.cards.map(card => ({ ...card, dimensions: cardDimensions }));
   const gaps = interpenetrations(cards, 0.0005);
   const minGap = minimumCardGap(cards);
   const bounds = structureBounds(cards);
@@ -272,6 +276,7 @@ const verifyLevel = async (level, assembled) => {
   if (level.requiresBlueprintMatch && cards.length !== level.minCards) {
     problems.push(`guided level must require every card (structure ${cards.length}, minCards ${level.minCards})`);
   }
+  if (cards.length < level.minCards) problems.push(`reference build falls short of minCards ${level.minCards}`);
   if (cards.length > level.maxCards) problems.push(`structure has ${cards.length} cards but maxCards is ${level.maxCards}`);
   if (!result.settled || result.settled.maxDisplacement > 0.05) problems.push(`settle drift ${result.settled?.maxDisplacement} m`);
   if (bounds.max[1] < targetHeight) problems.push(`structure height ${bounds.max[1].toFixed(2)} below target ${targetHeight}`);
@@ -426,6 +431,10 @@ export interface GeneratedOfficialLevel {
   tutorial: LevelTutorial;
   scoring: LevelDefinition['scoring'];
 }
+
+export const GENERATED_OFFICIAL_CHAPTERS = [
+${CHAPTERS.map(chapter => `  ${JSON.stringify(chapter)},`).join('\n')}
+];
 
 export const GENERATED_OFFICIAL_LEVELS = ([
 ${body}

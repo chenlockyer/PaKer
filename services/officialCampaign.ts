@@ -5,6 +5,7 @@ import {
   LevelDefinition,
 } from '../types';
 import { OFFICIAL_LEVELS } from './officialLevels';
+import { GENERATED_OFFICIAL_CHAPTERS } from './officialLevelData.generated';
 import { validateCampaign } from './campaignService';
 
 const CREATED_AT = '2026-11-15T00:00:00.000Z';
@@ -55,29 +56,11 @@ export const DEFAULT_OFFICIAL_CAMPAIGN: CampaignDefinition = {
     en: 'Learn stable, tall and impact-resistant card structures.',
   },
   status: 'published',
-  publishRevision: 2,
+  publishRevision: 3,
   createdAt: CREATED_AT,
-  updatedAt: CREATED_AT,
-  chapters: [
-    chapter(
-      'chapter-foundations',
-      { zh: '第一章 · 搭建基础', en: 'Chapter 1 · Foundations' },
-      { zh: '学会支撑、屋顶和基本稳定结构', en: 'Learn supports, roofs and basic stability.' },
-      ['a-frame', 'roof-house', 'tripod', 'gate'],
-    ),
-    chapter(
-      'chapter-trials',
-      { zh: '第二章 · 结构考验', en: 'Chapter 2 · Structural Trials' },
-      { zh: '抵御冲击与侧风，把结构搭到两层高度', en: 'Survive impacts and side wind, then build above one storey.' },
-      ['weight-drop', 'two-story-wind', 'wind-corridor', 'three-story'],
-    ),
-    chapter(
-      'chapter-mastery',
-      { zh: '第三章 · 极限工艺', en: 'Chapter 3 · Mastery' },
-      { zh: '连桥、宫殿与三重考验', en: 'Bridges, palaces and the triple trial.' },
-      ['twin-bridge', 'palace', 'storm', 'finale'],
-    ),
-  ],
+  updatedAt: '2026-12-16T00:00:00.000Z',
+  chapters: GENERATED_OFFICIAL_CHAPTERS.map(({ id, name, description, levelIds }) =>
+    chapter(id, name, description, levelIds)),
 };
 
 export const loadBundledOfficialCampaign = async (): Promise<CampaignDefinition> => {

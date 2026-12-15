@@ -1,0 +1,833 @@
+{
+  "schemaVersion": 2,
+  "publishRevision": 1,
+  "id": "gatehouse",
+  "name": {
+    "zh": "桥上楼阁",
+    "en": "Bridge Pavilion"
+  },
+  "description": {
+    "zh": "在桥洞正上方盖起一座楼阁，带着双坡屋顶迎风 8 秒。",
+    "en": "Build a pavilion over the opening and keep its pitched roof up for 8 windy seconds."
+  },
+  "origin": "official",
+  "requiresBlueprintMatch": true,
+  "author": "PaKer",
+  "tags": [
+    "官方",
+    "关卡",
+    "第五章 · 桥与楼阁"
+  ],
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "status": "published",
+  "sourceBlueprintId": "gatehouse_blueprint",
+  "embeddedBlueprint": {
+    "schemaVersion": 2,
+    "id": "gatehouse_blueprint",
+    "name": "桥上楼阁",
+    "description": "在桥洞正上方盖起一座楼阁，带着双坡屋顶迎风 8 秒。",
+    "author": "PaKer",
+    "category": "architecture",
+    "tags": [
+      "官方",
+      "关卡",
+      "第五章 · 桥与楼阁"
+    ],
+    "createdAt": "2026-12-16T00:00:00.000Z",
+    "updatedAt": "2026-12-16T00:00:00.000Z",
+    "cardSize": "BRIDGE",
+    "cardDimensions": {
+      "width": 1.8,
+      "height": 2.8,
+      "thickness": 0.02
+    },
+    "cardCount": 18,
+    "coordinateSpace": "structure-local",
+    "status": "published",
+    "tolerances": {
+      "horizontal": 0.26,
+      "height": 0.18,
+      "rotationDegrees": 8,
+      "nearHorizontal": 0.55,
+      "nearHeight": 0.4,
+      "nearRotationDegrees": 24
+    },
+    "steps": [
+      {
+        "id": "pier_1_step",
+        "order": 0,
+        "title": "左墩支撑",
+        "description": "前后各立一组 A 字架，两道脊线保持平行。",
+        "cardIds": [
+          "pier_1_p1_a",
+          "pier_1_p1_b",
+          "pier_1_p2_a",
+          "pier_1_p2_b"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "short_edge_backward_10"
+      },
+      {
+        "id": "pier_1_deck_step",
+        "order": 1,
+        "title": "左墩顶板",
+        "description": "让顶板左右两端伸出同样的长度，留出搭桥的位置。",
+        "cardIds": [
+          "pier_1_deck"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "flat_landscape"
+      },
+      {
+        "id": "pier_3_step",
+        "order": 2,
+        "title": "右墩支撑",
+        "description": "前后各立一组 A 字架，两道脊线保持平行。",
+        "cardIds": [
+          "pier_3_p1_a",
+          "pier_3_p1_b",
+          "pier_3_p2_a",
+          "pier_3_p2_b"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "short_edge_backward_10"
+      },
+      {
+        "id": "pier_3_deck_step",
+        "order": 3,
+        "title": "右墩顶板",
+        "description": "让顶板左右两端伸出同样的长度，留出搭桥的位置。",
+        "cardIds": [
+          "pier_3_deck"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "flat_landscape"
+      },
+      {
+        "id": "floor_step",
+        "order": 4,
+        "title": "楼阁地板",
+        "description": "让桥面正对桥洞中心，左右两端都压在墩顶。",
+        "cardIds": [
+          "floor_1"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "flat_landscape"
+      },
+      {
+        "id": "pier_6_step",
+        "order": 5,
+        "title": "楼阁支撑",
+        "description": "把支撑转过 90°，两组牌脚都落在桥面上。",
+        "cardIds": [
+          "pier_6_p1_a",
+          "pier_6_p1_b",
+          "pier_6_p2_a",
+          "pier_6_p2_b"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "short_edge_right_10"
+      },
+      {
+        "id": "pier_6_deck_step",
+        "order": 6,
+        "title": "楼阁顶板",
+        "description": "顶板沿前后方向平放，盖住两道脊线。",
+        "cardIds": [
+          "pier_6_deck"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "flat_portrait"
+      },
+      {
+        "id": "roof_step",
+        "order": 7,
+        "title": "双坡屋顶",
+        "description": "让两张牌的长边压住顶板，前后相向合拢成屋脊。",
+        "cardIds": [
+          "roof_a",
+          "roof_b"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "long_edge_backward_10"
+      }
+    ],
+    "snapshot": {
+      "capturedAt": "2026-12-16T00:00:00.000Z",
+      "source": "live-physics",
+      "originWorld": [
+        0,
+        0,
+        0
+      ],
+      "bounds": {
+        "min": [
+          -3.1,
+          0,
+          -1.4
+        ],
+        "max": [
+          3.1,
+          7.36399,
+          1.4
+        ],
+        "size": [
+          6.2,
+          7.36399,
+          2.8
+        ]
+      },
+      "cards": [
+        {
+          "id": "pier_1_p1_a",
+          "order": 0,
+          "position": [
+            -1.7,
+            1.38047,
+            -0.87356
+          ],
+          "quaternion": [
+            0,
+            0.642788,
+            0.766044,
+            0
+          ],
+          "suit": "spades",
+          "rank": "A",
+          "color": "black"
+        },
+        {
+          "id": "pier_1_p1_b",
+          "order": 1,
+          "position": [
+            -1.7,
+            1.38047,
+            -0.36644
+          ],
+          "quaternion": [
+            0,
+            0.766044,
+            0.642788,
+            0
+          ],
+          "suit": "hearts",
+          "rank": "2",
+          "color": "red"
+        },
+        {
+          "id": "pier_1_p2_a",
+          "order": 2,
+          "position": [
+            -1.7,
+            1.38047,
+            0.36644
+          ],
+          "quaternion": [
+            0,
+            0.642788,
+            0.766044,
+            0
+          ],
+          "suit": "clubs",
+          "rank": "3",
+          "color": "black"
+        },
+        {
+          "id": "pier_1_p2_b",
+          "order": 3,
+          "position": [
+            -1.7,
+            1.38047,
+            0.87356
+          ],
+          "quaternion": [
+            0,
+            0.766044,
+            0.642788,
+            0
+          ],
+          "suit": "diamonds",
+          "rank": "4",
+          "color": "red"
+        },
+        {
+          "id": "pier_1_deck",
+          "order": 4,
+          "position": [
+            -1.7,
+            2.77213,
+            0
+          ],
+          "quaternion": [
+            0,
+            0.707107,
+            0,
+            0.707107
+          ],
+          "suit": "spades",
+          "rank": "5",
+          "color": "black"
+        },
+        {
+          "id": "pier_3_p1_a",
+          "order": 5,
+          "position": [
+            1.7,
+            1.38047,
+            -0.87356
+          ],
+          "quaternion": [
+            0,
+            0.642788,
+            0.766044,
+            0
+          ],
+          "suit": "hearts",
+          "rank": "6",
+          "color": "red"
+        },
+        {
+          "id": "pier_3_p1_b",
+          "order": 6,
+          "position": [
+            1.7,
+            1.38047,
+            -0.36644
+          ],
+          "quaternion": [
+            0,
+            0.766044,
+            0.642788,
+            0
+          ],
+          "suit": "clubs",
+          "rank": "7",
+          "color": "black"
+        },
+        {
+          "id": "pier_3_p2_a",
+          "order": 7,
+          "position": [
+            1.7,
+            1.38047,
+            0.36644
+          ],
+          "quaternion": [
+            0,
+            0.642788,
+            0.766044,
+            0
+          ],
+          "suit": "diamonds",
+          "rank": "8",
+          "color": "red"
+        },
+        {
+          "id": "pier_3_p2_b",
+          "order": 8,
+          "position": [
+            1.7,
+            1.38047,
+            0.87356
+          ],
+          "quaternion": [
+            0,
+            0.766044,
+            0.642788,
+            0
+          ],
+          "suit": "spades",
+          "rank": "9",
+          "color": "black"
+        },
+        {
+          "id": "pier_3_deck",
+          "order": 9,
+          "position": [
+            1.7,
+            2.77213,
+            0
+          ],
+          "quaternion": [
+            0,
+            0.707107,
+            0,
+            0.707107
+          ],
+          "suit": "hearts",
+          "rank": "10",
+          "color": "red"
+        },
+        {
+          "id": "floor_1",
+          "order": 10,
+          "position": [
+            0,
+            2.79334,
+            0
+          ],
+          "quaternion": [
+            0,
+            0.707107,
+            0,
+            0.707107
+          ],
+          "suit": "clubs",
+          "rank": "J",
+          "color": "black"
+        },
+        {
+          "id": "pier_6_p1_a",
+          "order": 11,
+          "position": [
+            -0.87357,
+            4.185,
+            0
+          ],
+          "quaternion": [
+            0.541675,
+            0.454519,
+            0.541675,
+            -0.454519
+          ],
+          "suit": "diamonds",
+          "rank": "Q",
+          "color": "red"
+        },
+        {
+          "id": "pier_6_p1_b",
+          "order": 12,
+          "position": [
+            -0.36643,
+            4.185,
+            0
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            -0.454519,
+            0.541675
+          ],
+          "suit": "spades",
+          "rank": "K",
+          "color": "black"
+        },
+        {
+          "id": "pier_6_p2_a",
+          "order": 13,
+          "position": [
+            0.36643,
+            4.185,
+            0
+          ],
+          "quaternion": [
+            0.541675,
+            0.454519,
+            0.541675,
+            -0.454519
+          ],
+          "suit": "hearts",
+          "rank": "A",
+          "color": "red"
+        },
+        {
+          "id": "pier_6_p2_b",
+          "order": 14,
+          "position": [
+            0.87357,
+            4.185,
+            0
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            -0.454519,
+            0.541675
+          ],
+          "suit": "clubs",
+          "rank": "2",
+          "color": "black"
+        },
+        {
+          "id": "pier_6_deck",
+          "order": 15,
+          "position": [
+            0,
+            5.57667,
+            0
+          ],
+          "quaternion": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "suit": "diamonds",
+          "rank": "3",
+          "color": "red"
+        },
+        {
+          "id": "roof_a",
+          "order": 16,
+          "position": [
+            0,
+            6.47593,
+            -0.16674
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            0.454519,
+            0.541675
+          ],
+          "suit": "spades",
+          "rank": "4",
+          "color": "black"
+        },
+        {
+          "id": "roof_b",
+          "order": 17,
+          "position": [
+            0,
+            6.47593,
+            0.16674
+          ],
+          "quaternion": [
+            -0.541675,
+            -0.454519,
+            0.541675,
+            0.454519
+          ],
+          "suit": "hearts",
+          "rank": "5",
+          "color": "red"
+        }
+      ]
+    }
+  },
+  "blueprintChecksum": "fnv1a-de9cc6be",
+  "maxCards": 20,
+  "minCards": 18,
+  "heightMultiplier": 3.6,
+  "testDuration": 3,
+  "testType": "STABILITY",
+  "testStages": [
+    {
+      "id": "gatehouse_stage_1",
+      "name": "稳定性测试",
+      "testType": "STABILITY",
+      "duration": 3
+    },
+    {
+      "id": "gatehouse_stage_2",
+      "name": "风力测试",
+      "testType": "WIND",
+      "duration": 8,
+      "windStrength": 0.04
+    }
+  ],
+  "tutorial": {
+    "enabled": true,
+    "displayMode": "first-time",
+    "skippable": true,
+    "entryDurationMs": 3800,
+    "entryTitle": {
+      "zh": "桥上楼阁",
+      "en": "Bridge Pavilion"
+    },
+    "entrySubtitle": {
+      "zh": "把桥面当成地基，楼阁和桥洞共用一条中线。",
+      "en": "Use the bridge as a foundation and center the pavilion above the opening."
+    },
+    "cues": [
+      {
+        "id": "cue_pier_1",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "左墩支撑",
+          "en": "Left pier supports"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 0
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "前后各立一组 A 字架，两道脊线保持平行。",
+              "en": "Build one A-frame behind the other with parallel ridges."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 0
+      },
+      {
+        "id": "cue_pier_1_deck",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "左墩顶板",
+          "en": "Left pier cap"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 1
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "让顶板左右两端伸出同样的长度，留出搭桥的位置。",
+              "en": "Leave the same overhang on both ends of the cap to carry the spans."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 1
+      },
+      {
+        "id": "cue_pier_3",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "右墩支撑",
+          "en": "Right pier supports"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 2
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "前后各立一组 A 字架，两道脊线保持平行。",
+              "en": "Build one A-frame behind the other with parallel ridges."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 2
+      },
+      {
+        "id": "cue_pier_3_deck",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "右墩顶板",
+          "en": "Right pier cap"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 3
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "让顶板左右两端伸出同样的长度，留出搭桥的位置。",
+              "en": "Leave the same overhang on both ends of the cap to carry the spans."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 3
+      },
+      {
+        "id": "cue_floor",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "楼阁地板",
+          "en": "Pavilion floor"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 4
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "让桥面正对桥洞中心，左右两端都压在墩顶。",
+              "en": "Center the floor over the opening with both ends resting on the piers."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 4
+      },
+      {
+        "id": "cue_pier_6",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "楼阁支撑",
+          "en": "Pavilion supports"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 5
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "把支撑转过 90°，两组牌脚都落在桥面上。",
+              "en": "Turn the supports 90° so both pairs stand on the span."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 5
+      },
+      {
+        "id": "cue_pier_6_deck",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "楼阁顶板",
+          "en": "Pavilion cap"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 6
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "顶板沿前后方向平放，盖住两道脊线。",
+              "en": "Lay the cap front to back across both ridges."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 6
+      },
+      {
+        "id": "cue_roof",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "双坡屋顶",
+          "en": "Gable roof"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 7
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "让两张牌的长边压住顶板，前后相向合拢成屋脊。",
+              "en": "Rest both long edges on the cap and lean the cards together along the ridge."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 7
+      },
+      {
+        "id": "cue_test",
+        "kind": "test-start",
+        "enabled": true,
+        "text": {
+          "zh": "检查支点，开始测试",
+          "en": "Check the supports and start the test"
+        },
+        "target": {
+          "type": "control",
+          "control": "test"
+        },
+        "highlight": "arrow",
+        "hints": [],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        }
+      },
+      {
+        "id": "cue_success",
+        "kind": "test-success",
+        "enabled": true,
+        "text": {
+          "zh": "结构稳住了！",
+          "en": "The structure held!"
+        },
+        "target": {
+          "type": "none"
+        },
+        "highlight": "pulse",
+        "hints": [],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        }
+      }
+    ]
+  },
+  "scoring": {
+    "baseScore": 550,
+    "unusedCardBonus": 50,
+    "heightBonus": 100
+  },
+  "verification": {
+    "passed": true,
+    "playtestedAt": "2026-12-16T00:00:00.000Z",
+    "blueprintChecksum": "fnv1a-de9cc6be"
+  }
+}

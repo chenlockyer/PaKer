@@ -1,0 +1,419 @@
+{
+  "schemaVersion": 2,
+  "publishRevision": 1,
+  "id": "seven-card-gable",
+  "name": {
+    "zh": "七牌尖屋",
+    "en": "Seven-Card Gable"
+  },
+  "description": {
+    "zh": "按蓝图搭出七张牌的尖顶小屋，迎风站稳 6 秒。",
+    "en": "Build the seven-card gable and withstand 6 seconds of wind."
+  },
+  "origin": "official",
+  "requiresBlueprintMatch": true,
+  "author": "PaKer",
+  "tags": [
+    "官方",
+    "关卡",
+    "第四章 · 层叠屋顶"
+  ],
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "status": "published",
+  "sourceBlueprintId": "seven-card-gable_blueprint",
+  "embeddedBlueprint": {
+    "schemaVersion": 2,
+    "id": "seven-card-gable_blueprint",
+    "name": "七牌尖屋",
+    "description": "按蓝图搭出七张牌的尖顶小屋，迎风站稳 6 秒。",
+    "author": "PaKer",
+    "category": "architecture",
+    "tags": [
+      "官方",
+      "关卡",
+      "第四章 · 层叠屋顶"
+    ],
+    "createdAt": "2026-12-16T00:00:00.000Z",
+    "updatedAt": "2026-12-16T00:00:00.000Z",
+    "cardSize": "BRIDGE",
+    "cardDimensions": {
+      "width": 1.8,
+      "height": 2.8,
+      "thickness": 0.02
+    },
+    "cardCount": 7,
+    "coordinateSpace": "structure-local",
+    "status": "published",
+    "tolerances": {
+      "horizontal": 0.26,
+      "height": 0.18,
+      "rotationDegrees": 8,
+      "nearHorizontal": 0.55,
+      "nearHeight": 0.4,
+      "nearRotationDegrees": 24
+    },
+    "steps": [
+      {
+        "id": "floor_1_step",
+        "order": 0,
+        "title": "塔身第 1 层支撑",
+        "description": "左右各搭一组 A 字架，两条脊线平行。",
+        "cardIds": [
+          "floor_1_p1_a",
+          "floor_1_p1_b",
+          "floor_1_p2_a",
+          "floor_1_p2_b"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "short_edge_right_10"
+      },
+      {
+        "id": "floor_1_deck_step",
+        "order": 1,
+        "title": "塔身第 1 层横梁",
+        "description": "横梁长边朝前后，左右各压住一道脊线。",
+        "cardIds": [
+          "floor_1_deck"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "flat_portrait"
+      },
+      {
+        "id": "roof_3_step",
+        "order": 2,
+        "title": "塔尖",
+        "description": "短边落在横梁上，前后两张牌在正中合成尖顶。",
+        "cardIds": [
+          "roof_3_a",
+          "roof_3_b"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "short_edge_backward_10"
+      }
+    ],
+    "snapshot": {
+      "capturedAt": "2026-12-16T00:00:00.000Z",
+      "source": "live-physics",
+      "originWorld": [
+        0,
+        0,
+        0
+      ],
+      "bounds": {
+        "min": [
+          -1.12652,
+          0,
+          -1.4
+        ],
+        "max": [
+          1.12652,
+          5.54427,
+          1.4
+        ],
+        "size": [
+          2.25304,
+          5.54427,
+          2.8
+        ]
+      },
+      "cards": [
+        {
+          "id": "floor_1_p1_a",
+          "order": 0,
+          "position": [
+            -0.87357,
+            1.38047,
+            0
+          ],
+          "quaternion": [
+            0.541675,
+            0.454519,
+            0.541675,
+            -0.454519
+          ],
+          "suit": "spades",
+          "rank": "A",
+          "color": "black"
+        },
+        {
+          "id": "floor_1_p1_b",
+          "order": 1,
+          "position": [
+            -0.36643,
+            1.38047,
+            0
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            -0.454519,
+            0.541675
+          ],
+          "suit": "hearts",
+          "rank": "2",
+          "color": "red"
+        },
+        {
+          "id": "floor_1_p2_a",
+          "order": 2,
+          "position": [
+            0.36643,
+            1.38047,
+            0
+          ],
+          "quaternion": [
+            0.541675,
+            0.454519,
+            0.541675,
+            -0.454519
+          ],
+          "suit": "clubs",
+          "rank": "3",
+          "color": "black"
+        },
+        {
+          "id": "floor_1_p2_b",
+          "order": 3,
+          "position": [
+            0.87357,
+            1.38047,
+            0
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            -0.454519,
+            0.541675
+          ],
+          "suit": "diamonds",
+          "rank": "4",
+          "color": "red"
+        },
+        {
+          "id": "floor_1_deck",
+          "order": 4,
+          "position": [
+            0,
+            2.77213,
+            0
+          ],
+          "quaternion": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "suit": "spades",
+          "rank": "5",
+          "color": "black"
+        },
+        {
+          "id": "roof_3_a",
+          "order": 5,
+          "position": [
+            0,
+            4.1638,
+            -0.25356
+          ],
+          "quaternion": [
+            0,
+            0.642788,
+            0.766044,
+            0
+          ],
+          "suit": "hearts",
+          "rank": "6",
+          "color": "red"
+        },
+        {
+          "id": "roof_3_b",
+          "order": 6,
+          "position": [
+            0,
+            4.1638,
+            0.25356
+          ],
+          "quaternion": [
+            0,
+            0.766044,
+            0.642788,
+            0
+          ],
+          "suit": "clubs",
+          "rank": "7",
+          "color": "black"
+        }
+      ]
+    }
+  },
+  "blueprintChecksum": "fnv1a-3411ce71",
+  "maxCards": 9,
+  "minCards": 7,
+  "heightMultiplier": 2.6,
+  "testDuration": 6,
+  "testType": "WIND",
+  "windStrength": 0.035,
+  "testStages": [
+    {
+      "id": "seven-card-gable_stage_1",
+      "name": "风力测试",
+      "testType": "WIND",
+      "duration": 6,
+      "windStrength": 0.035
+    }
+  ],
+  "tutorial": {
+    "enabled": true,
+    "displayMode": "first-time",
+    "skippable": true,
+    "entryDurationMs": 3800,
+    "entryTitle": {
+      "zh": "七牌尖屋",
+      "en": "Seven-Card Gable"
+    },
+    "entrySubtitle": {
+      "zh": "把尖顶转过 90°，两只脚都踩在横梁上。",
+      "en": "Turn the gable 90° so both feet rest on the deck."
+    },
+    "cues": [
+      {
+        "id": "cue_floor_1",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "塔身第 1 层支撑",
+          "en": "Tower floor 1 supports"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 0
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "左右各搭一组 A 字架，两条脊线平行。",
+              "en": "Place an A-frame on each side with parallel ridges."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 0
+      },
+      {
+        "id": "cue_floor_1_deck",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "塔身第 1 层横梁",
+          "en": "Tower floor 1 deck"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 1
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "横梁长边朝前后，左右各压住一道脊线。",
+              "en": "Run the long edge front to back and cover both ridges."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 1
+      },
+      {
+        "id": "cue_roof_3",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "塔尖",
+          "en": "Spire"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 2
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "短边落在横梁上，前后两张牌在正中合成尖顶。",
+              "en": "Rest both short edges on the deck and meet at the center."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 2
+      },
+      {
+        "id": "cue_test",
+        "kind": "test-start",
+        "enabled": true,
+        "text": {
+          "zh": "检查支点，开始测试",
+          "en": "Check the supports and start the test"
+        },
+        "target": {
+          "type": "control",
+          "control": "test"
+        },
+        "highlight": "arrow",
+        "hints": [],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        }
+      },
+      {
+        "id": "cue_success",
+        "kind": "test-success",
+        "enabled": true,
+        "text": {
+          "zh": "结构稳住了！",
+          "en": "The structure held!"
+        },
+        "target": {
+          "type": "none"
+        },
+        "highlight": "pulse",
+        "hints": [],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        }
+      }
+    ]
+  },
+  "scoring": {
+    "baseScore": 300,
+    "unusedCardBonus": 50,
+    "heightBonus": 100
+  },
+  "verification": {
+    "passed": true,
+    "playtestedAt": "2026-12-16T00:00:00.000Z",
+    "blueprintChecksum": "fnv1a-3411ce71"
+  }
+}

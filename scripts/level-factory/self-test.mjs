@@ -15,6 +15,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
+import { CHAPTERS, LEVEL_CATALOGUE } from './levels.mjs';
 
 const directory = await mkdtemp(join(tmpdir(), 'paker-level-factory-test-'));
 const storage = new Map();
@@ -37,12 +38,14 @@ try {
   const campaignService = await bundle('services/campaignService.ts', 'campaign-service.mjs');
 
   const levels = levelsModule.OFFICIAL_LEVELS;
-  assert.equal(levels.length, 12, 'the campaign ships twelve official levels');
-  assert.deepEqual(levels.map(level => level.id), [
+  const legacyIds = [
     'a-frame', 'roof-house', 'tripod', 'gate',
     'weight-drop', 'two-story-wind', 'wind-corridor', 'three-story',
     'twin-bridge', 'palace', 'storm', 'finale',
-  ], 'level order follows the catalogue');
+  ];
+  assert.ok(levels.length >= 24, 'the full six-chapter campaign is present');
+  assert.deepEqual(levels.slice(0, legacyIds.length).map(level => level.id), legacyIds, 'original level order is stable');
+  assert.deepEqual(levels.map(level => level.id), LEVEL_CATALOGUE.map(level => level.id), 'level order follows the catalogue');
   assert.equal(new Set(levels.map(level => level.id)).size, levels.length, 'level ids are unique');
 
   for (const level of levels) {
@@ -53,6 +56,7 @@ try {
     assert.equal(level.blueprintChecksum, service.checksumBlueprint(level.embeddedBlueprint), `${level.id} checksum`);
     assert.equal(level.embeddedBlueprint.cardCount, level.embeddedBlueprint.snapshot.cards.length, `${level.id} card count`);
     assert.ok(level.maxCards >= level.embeddedBlueprint.cardCount, `${level.id} maxCards fits the reference build`);
+    assert.ok(level.minCards <= level.embeddedBlueprint.cardCount, `${level.id} reference has enough cards to start testing`);
     assert.ok(level.minCards <= level.maxCards, `${level.id} card limits are ordered`);
     assert.ok(level.testStages.length >= 1, `${level.id} has at least one test stage`);
     assert.ok(level.testDuration >= 1, `${level.id} test duration is playable`);
@@ -68,6 +72,17 @@ try {
     );
 
     const steps = [...level.embeddedBlueprint.steps].sort((left, right) => left.order - right.order);
+    if (!legacyIds.includes(level.id)) {
+      const guidedSteps = level.tutorial.cues.filter(cue => cue.kind === 'blueprint-step' && cue.enabled);
+      assert.deepEqual(
+        guidedSteps.map(cue => cue.blueprintStepIndex),
+        level.requiresBlueprintMatch ? steps.map(step => step.order) : [],
+        `${level.id} guidance follows the intended build mode`,
+      );
+      assert.ok(level.tutorial.cues.every(cue => cue.text.zh && cue.text.en), `${level.id} cues are bilingual`);
+      assert.ok(level.maxCards - level.embeddedBlueprint.cardCount >= 2 && height >= target + 0.75,
+        `${level.id} reference can earn both bonus stars`);
+    }
     const assigned = new Set(steps.flatMap(step => step.cardIds));
     assert.equal(assigned.size, level.embeddedBlueprint.snapshot.cards.length, `${level.id} steps cover every card`);
     assert.equal(
@@ -84,6 +99,7 @@ try {
     }
 
     const exported = JSON.parse(await readFile(`public/levels/${level.id}.paker-level.json`, 'utf8'));
+    assert.deepEqual(exported, JSON.parse(JSON.stringify(level)), `${level.id} complete file matches runtime`);
     const parsed = service.parseLevelFile(JSON.stringify(exported));
     assert.equal(parsed.id, level.id, `${level.id} export file id`);
     assert.equal(parsed.blueprintChecksum, level.blueprintChecksum, `${level.id} export file checksum`);
@@ -96,26 +112,41 @@ try {
 
   const campaign = campaignModule.DEFAULT_OFFICIAL_CAMPAIGN;
   assert.deepEqual(campaignService.getCampaignValidationIssues(campaign), [], 'campaign validates');
-  assert.equal(campaign.chapters.length, 3, 'campaign ships three chapters');
-  assert.equal(campaign.chapters.length, campaignModule.DEFAULT_OFFICIAL_CAMPAIGN.chapters.length);
+  assert.deepEqual(campaign.chapters.map(chapter => ({
+    id: chapter.id, name: chapter.name, description: chapter.description,
+    levelIds: chapter.levels.map(entry => entry.level.id),
+  })), CHAPTERS, 'chapters follow the factory catalogue');
   const entries = campaign.chapters.flatMap(chapter => chapter.levels);
   assert.equal(entries.length, levels.length, 'every official level is in the campaign');
   assert.equal(new Set(entries.map(entry => entry.id)).size, entries.length, 'campaign entry ids are unique');
 
-  const unlocked = campaignService.isCampaignEntryUnlocked(
-    campaign,
-    campaignService.loadCampaignProgress(campaign.id),
-    entries[0].id,
-  );
-  assert.equal(unlocked, true, 'the first campaign entry is unlocked');
+  assert.deepEqual(campaignService.flattenCampaign(campaign).map(({ entry }) => entry.level.id),
+    levels.map(level => level.id), 'all official levels are enabled and in order');
+  let progress = campaignService.loadCampaignProgress(campaign.id);
+  for (const [index, entry] of entries.entries()) {
+    assert.ok(campaignService.isCampaignEntryUnlocked(campaign, progress, entry.id), `${entry.id} unlocks in order`);
+    if (entries[index + 1]) {
+      assert.equal(campaignService.isCampaignEntryUnlocked(campaign, progress, entries[index + 1].id), false,
+        'next level is locked until this one passes');
+    }
+    if (index < legacyIds.length) assert.equal(entry.level.publishRevision, 1, 'original scores still apply');
+    progress = campaignService.saveCampaignResult(campaign.id, entry.level, 800, 3);
+  }
+  assert.equal(progress.results['finale@1'].bestStars, 3, 'old stars survive the new chapters');
+
+  const oldSession = {
+    campaignId: 'official-campaign', campaignPublishRevision: 2, chapterId: 'chapter-mastery',
+    levelEntryId: 'official-mastery-4', levelId: 'finale', levelPublishRevision: 1,
+  };
+  assert.ok(campaignService.isCampaignSessionValid(oldSession, campaign), 'original in-progress builds can resume');
+  for (const change of [{ campaignPublishRevision: 1 }, { levelPublishRevision: 2 },
+    { levelId: 'storm' }, { chapterId: 'chapter-skyline' }, { levelEntryId: 'official-mastery-3' }]) {
+    assert.equal(campaignService.isCampaignSessionValid({ ...oldSession, ...change }, campaign), false);
+  }
 
   const exportedCampaign = JSON.parse(await readFile('public/official-campaign.json', 'utf8'));
   assert.equal(campaignService.validateCampaign(exportedCampaign).id, campaign.id, 'exported campaign loads');
-  assert.deepEqual(
-    exportedCampaign.chapters.map(chapter => chapter.levels.length),
-    [4, 4, 4],
-    'exported campaign ships three chapters of four levels',
-  );
+  assert.deepEqual(exportedCampaign, JSON.parse(JSON.stringify(campaign)), 'bundled and fallback campaigns match');
 
   console.log(`Level factory self-test passed (${levels.length} levels, ${entries.length} campaign entries).`);
 } finally {

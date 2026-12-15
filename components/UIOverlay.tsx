@@ -72,7 +72,7 @@ interface UIOverlayProps {
   onRetryChallenge: () => void;
   onUndo: () => void;
   onRedo: () => void;
-  onNextChallenge: () => void;
+  onNextChallenge?: () => void;
   interactionEnabled: boolean;
   theme: AppTheme;
   tutorialEntry: { title: string; subtitle: string } | null;

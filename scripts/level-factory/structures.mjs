@@ -9,6 +9,8 @@
 
 import { DEG, boxGap, cross, normalize } from './lib/math.mjs';
 import { CARD_SIZES, cardAtCenter, structureBounds } from './lib/cards.mjs';
+import { spanStructures } from './spans.mjs';
+import { terraceStructures } from './terraces.mjs';
 import {
   PRESET,
   TARGET_GAP,
@@ -275,6 +277,8 @@ export const buildLevelStructure = id => {
     palace: () => house({ prefix: 'pl', storeys: 3 }),
     storm: () => twinTowers({ prefix: 'st', storeys: 3, span: 3.9 }),
     finale: () => corridor({ prefix: 'fn', count: 5 }),
+    ...terraceStructures,
+    ...spanStructures,
   }[id];
   if (!factory) throw new Error(`Unknown level structure: ${id}`);
   const built = factory();

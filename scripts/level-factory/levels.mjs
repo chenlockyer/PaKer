@@ -115,6 +115,39 @@ const buildCues = (level) => [
   cue('cue_success', 'test-success', '撑住了！', 'It held!', { highlight: 'pulse' }),
 ];
 
+// Later chapters let the player get straight to the build. A guided trial
+// follows each actual blueprint step, including intermediate decks and roofs.
+const trial = ({ id, name, description, tip, minCards, maxCards = minCards + 2, heightMultiplier, stages, free = false }) => ({
+  id, structure: id, name, description, minCards, maxCards, heightMultiplier, stages,
+  createdAt: '2026-12-16T00:00:00.000Z',
+  requiresBlueprintMatch: !free,
+  freezeDuringBuild: !free,
+  tolerances: free ? TOLERANCE_LOOSE : TOLERANCE_GUIDED,
+  tutorial: {
+    entryTitle: name,
+    entrySubtitle: tip,
+    cues: ({ steps, targetHeight }) => [
+      ...(free ? [
+        cue('cue_height', 'height', `自由搭建到 ${targetHeight} 米`, `Build freely to ${targetHeight} m`, {
+          targetHeight,
+          target: { type: 'world', position: [0, targetHeight, 0] },
+          hints: [hint(8000, tip.zh, tip.en)],
+        }),
+      ] : steps.map(({ key, title, description }, index) =>
+        cue(`cue_${key}`, 'blueprint-step', title.zh, title.en, {
+          blueprintStepIndex: index,
+          target: { type: 'blueprint-step', stepIndex: index },
+          highlight: 'blueprint-glow',
+          hints: [hint(8000, description.zh, description.en, 'blueprint-glow')],
+        }))),
+      cue('cue_test', 'test-start', '检查支点，开始测试', 'Check the supports and start the test', {
+        target: { type: 'control', control: 'test' }, highlight: 'arrow',
+      }),
+      cue('cue_success', 'test-success', '结构稳住了！', 'The structure held!'),
+    ],
+  },
+});
+
 const LEVELS = [
   {
     id: 'a-frame',
@@ -320,6 +353,102 @@ const LEVELS = [
       cues: buildCues,
     },
   },
+  trial({
+    id: 'seven-card-gable',
+    name: text('七牌尖屋', 'Seven-Card Gable'),
+    description: text('按蓝图搭出七张牌的尖顶小屋，迎风站稳 6 秒。', 'Build the seven-card gable and withstand 6 seconds of wind.'),
+    tip: text('把尖顶转过 90°，两只脚都踩在横梁上。', 'Turn the gable 90° so both feet rest on the deck.'),
+    minCards: 7, heightMultiplier: 2.6,
+    stages: [wind(0.035, 6)],
+  }),
+  trial({
+    id: 'sawtooth-hall',
+    name: text('锯齿厂房', 'Sawtooth Hall'),
+    description: text('给前后两座大厅盖上三道屋脊，静置后再迎风。', 'Top two halls with three ridges. Let them settle, then face the wind.'),
+    tip: text('中间那道屋脊要跨过接缝，前后各落一脚。', 'Plant one foot of the middle ridge on each side of the seam.'),
+    minCards: 16, heightMultiplier: 2,
+    stages: [stability(3), wind(0.018, 7)],
+  }),
+  trial({
+    id: 'light-spire',
+    name: text('轻装登高', 'Travel Light'),
+    description: text('自由搭到 7.4 米，最多用 14 张牌，抵挡 8 秒侧风。', 'Reach 7.4 m with at most 14 cards and hold 8 seconds of wind.'),
+    tip: text('把最后两张牌留给塔尖，省下一层横梁。', 'Save two cards for a spire and skip the last deck.'),
+    free: true, minCards: 8, maxCards: 14, heightMultiplier: 4.2,
+    stages: [wind(0.025, 8)],
+  }),
+  trial({
+    id: 'step-pyramid',
+    name: text('纸牌金字塔', 'Step Pyramid'),
+    description: text('两座矮台托起中央高台，合上塔尖后经受 8 秒风力测试。', 'Balance an upper tier on two low bases, add a peak and hold 8 seconds of wind.'),
+    tip: text('下两层用长边着地，到塔尖再换短边。', 'Build wide on long edges, then switch to short edges for the peak.'),
+    minCards: 17, heightMultiplier: 3.1,
+    stages: [stability(3), wind(0.024, 8)],
+  }),
+  trial({
+    id: 'double-span',
+    name: text('双跨长桥', 'Twin Span'),
+    description: text('用两段桥面连起三座桥墩，让中墩接住落物。', 'Connect three piers with two spans and take the impact on the center pier.'),
+    tip: text('中墩两端各托一段桥面，正中留给落物。', 'Rest one span on each end of the middle pier and leave the center clear.'),
+    minCards: 17, heightMultiplier: 1.1,
+    stages: [stability(3), drop(0.35, 2.2, 5)],
+  }),
+  trial({
+    id: 'ring-bridge',
+    name: text('水上回廊', 'Courtyard Walk'),
+    description: text('在四座桥墩上围出一圈回廊，顶住 10 秒强风。', 'Close a loop across four piers and survive 10 seconds of strong wind.'),
+    tip: text('先架前后两跨，再把剩下两张牌转过 90°。', 'Span the front and back first, then turn the side spans 90°.'),
+    minCards: 24, heightMultiplier: 1.1,
+    stages: [wind(0.07, 10)],
+  }),
+  trial({
+    id: 'gatehouse',
+    name: text('桥上楼阁', 'Bridge Pavilion'),
+    description: text('在桥洞正上方盖起一座楼阁，带着双坡屋顶迎风 8 秒。', 'Build a pavilion over the opening and keep its pitched roof up for 8 windy seconds.'),
+    tip: text('把桥面当成地基，楼阁和桥洞共用一条中线。', 'Use the bridge as a foundation and center the pavilion above the opening.'),
+    minCards: 18, heightMultiplier: 3.6,
+    stages: [stability(3), wind(0.04, 8)],
+  }),
+  trial({
+    id: 'high-aqueduct',
+    name: text('叠拱天桥', 'High Aqueduct'),
+    description: text('下层双跨，上层单跨。先站稳，再迎风，最后接住落物。', 'Stack one span over two. Settle, withstand the wind and take a final impact.'),
+    tip: text('上层桥面正对底层中墩，让两边分担冲击。', 'Center the upper span over the middle pier to share the impact.'),
+    minCards: 28, heightMultiplier: 2.6,
+    stages: [stability(3), wind(0.035, 6), drop(0.3, 2.2, 5)],
+  }),
+  trial({
+    id: 'storm-outpost',
+    name: text('暴风哨站', 'Storm Outpost'),
+    description: text('自由搭建哨站，顶住 8 秒强风后再承受 0.55 千克的落物。', 'Design an outpost for 8 seconds of strong wind followed by a 0.55 kg impact.'),
+    tip: text('顶上交叉铺两张平牌，瞄准落点加固。', 'Cross two flat cards on top to reinforce the point of impact.'),
+    free: true, minCards: 9, maxCards: 15, heightMultiplier: 2.6,
+    stages: [wind(0.07, 8), drop(0.55, 1.7, 5)],
+  }),
+  trial({
+    id: 'sky-stairs',
+    name: text('转角天梯', 'Sky Stairs'),
+    description: text('让三座高台沿直角逐级升高，在风中保持高度 9 秒。', 'Step up around a corner with three towers and hold the height for 9 windy seconds.'),
+    tip: text('从最低处开始，每次转角或升层都要留好下一张牌的位置。', 'Start at the lowest step and leave room for each turn and rise.'),
+    minCards: 30, heightMultiplier: 4.2,
+    stages: [wind(0.022, 9)],
+  }),
+  trial({
+    id: 'bell-tower',
+    name: text('双翼钟楼', 'Belfry and Wings'),
+    description: text('搭出十米以上的尖顶钟楼，补齐两翼后抵挡 10 秒侧风。', 'Raise a spire above 10 m, finish both wings and hold 10 seconds of wind.'),
+    tip: text('先搭中央三层，把最高的尖顶留在中轴线上。', 'Build three central floors first and keep the spire over their center.'),
+    minCards: 31, heightMultiplier: 5.7,
+    stages: [stability(3), wind(0.024, 10)],
+  }),
+  trial({
+    id: 'cloud-citadel',
+    name: text('云端城堡', 'Cloud Citadel'),
+    description: text('自由搭到 10.1 米，连续通过静置、侧风和高空落物三项测试。', 'Reach 10.1 m in your own design and survive stability, wind and impact tests in sequence.'),
+    tip: text('每层支撑转过 90°，把最高一层的平顶对准落点。', 'Alternate supports by 90° and center a flat roof under the weight.'),
+    free: true, minCards: 16, maxCards: 24, heightMultiplier: 5.7,
+    stages: [stability(4), wind(0.02, 8), drop(0.25, 1.7, 5)],
+  }),
 ];
 
 export const CHAPTERS = [
@@ -340,6 +469,24 @@ export const CHAPTERS = [
     name: text('第三章 · 极限工艺', 'Chapter 3 · Mastery'),
     description: text('连桥、宫殿与三重考验', 'Bridges, palaces and the triple trial.'),
     levelIds: ['twin-bridge', 'palace', 'storm', 'finale'],
+  },
+  {
+    id: 'chapter-roofs',
+    name: text('第四章 · 层叠屋顶', 'Chapter 4 · Rooflines'),
+    description: text('从七牌尖屋到金字塔，练习跨缝和收顶', 'Bridge seams and balance peaks, from a cottage to a pyramid.'),
+    levelIds: ['seven-card-gable', 'sawtooth-hall', 'light-spire', 'step-pyramid'],
+  },
+  {
+    id: 'chapter-spans',
+    name: text('第五章 · 桥与楼阁', 'Chapter 5 · Bridges and Pavilions'),
+    description: text('连起桥墩，围合庭院，再到桥上盖楼', 'Join piers, enclose a courtyard and build above a bridge.'),
+    levelIds: ['double-span', 'ring-bridge', 'gatehouse', 'high-aqueduct'],
+  },
+  {
+    id: 'chapter-skyline',
+    name: text('第六章 · 云端之城', 'Chapter 6 · City in the Clouds'),
+    description: text('迎战强风，搭出天梯和钟楼，最后自由挑战十米高空', 'Weather the storm, raise the belfry and design a ten-meter landmark.'),
+    levelIds: ['storm-outpost', 'sky-stairs', 'bell-tower', 'cloud-citadel'],
   },
 ];
 

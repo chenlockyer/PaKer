@@ -20,8 +20,6 @@ import {
  * blueprint.
  */
 
-const CREATED_AT = '2026-11-15T00:00:00.000Z';
-
 const makeBlueprint = (level: GeneratedOfficialLevel): Blueprint => {
   const dimensions = CARD_DIMENSIONS[level.cardSize];
   return {
@@ -69,8 +67,8 @@ const makeOfficialLevel = (level: GeneratedOfficialLevel): LevelDefinition => {
     requiresBlueprintMatch: level.requiresBlueprintMatch,
     author: 'PaKer',
     tags: level.tags,
-    createdAt: CREATED_AT,
-    updatedAt: CREATED_AT,
+    createdAt: level.capturedAt,
+    updatedAt: level.capturedAt,
     status: 'published',
     sourceBlueprintId: embeddedBlueprint.id,
     embeddedBlueprint,
@@ -88,7 +86,7 @@ const makeOfficialLevel = (level: GeneratedOfficialLevel): LevelDefinition => {
     scoring: level.scoring,
     verification: {
       passed: true,
-      playtestedAt: CREATED_AT,
+      playtestedAt: level.capturedAt,
       blueprintChecksum,
     },
   };

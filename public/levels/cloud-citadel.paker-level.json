@@ -1,0 +1,680 @@
+{
+  "schemaVersion": 2,
+  "publishRevision": 1,
+  "id": "cloud-citadel",
+  "name": {
+    "zh": "云端城堡",
+    "en": "Cloud Citadel"
+  },
+  "description": {
+    "zh": "自由搭到 10.1 米，连续通过静置、侧风和高空落物三项测试。",
+    "en": "Reach 10.1 m in your own design and survive stability, wind and impact tests in sequence."
+  },
+  "origin": "official",
+  "requiresBlueprintMatch": false,
+  "author": "PaKer",
+  "tags": [
+    "官方",
+    "关卡",
+    "第六章 · 云端之城"
+  ],
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "status": "published",
+  "sourceBlueprintId": "cloud-citadel_blueprint",
+  "embeddedBlueprint": {
+    "schemaVersion": 2,
+    "id": "cloud-citadel_blueprint",
+    "name": "云端城堡",
+    "description": "自由搭到 10.1 米，连续通过静置、侧风和高空落物三项测试。",
+    "author": "PaKer",
+    "category": "challenge",
+    "tags": [
+      "官方",
+      "关卡",
+      "第六章 · 云端之城"
+    ],
+    "createdAt": "2026-12-16T00:00:00.000Z",
+    "updatedAt": "2026-12-16T00:00:00.000Z",
+    "cardSize": "BRIDGE",
+    "cardDimensions": {
+      "width": 1.8,
+      "height": 2.8,
+      "thickness": 0.02
+    },
+    "cardCount": 20,
+    "coordinateSpace": "structure-local",
+    "status": "published",
+    "tolerances": {
+      "horizontal": 0.32,
+      "height": 0.22,
+      "rotationDegrees": 10,
+      "nearHorizontal": 0.62,
+      "nearHeight": 0.46,
+      "nearRotationDegrees": 28
+    },
+    "steps": [
+      {
+        "id": "floor_1_step",
+        "order": 0,
+        "title": "塔身第 1 层支撑",
+        "description": "左右各搭一组 A 字架，两条脊线平行。",
+        "cardIds": [
+          "floor_1_p1_a",
+          "floor_1_p1_b",
+          "floor_1_p2_a",
+          "floor_1_p2_b"
+        ],
+        "freezeDuringBuild": false,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "short_edge_right_10"
+      },
+      {
+        "id": "floor_1_deck_step",
+        "order": 1,
+        "title": "塔身第 1 层横梁",
+        "description": "横梁长边朝前后，左右各压住一道脊线。",
+        "cardIds": [
+          "floor_1_deck"
+        ],
+        "freezeDuringBuild": false,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "flat_portrait"
+      },
+      {
+        "id": "floor_3_step",
+        "order": 2,
+        "title": "塔身第 2 层支撑",
+        "description": "前后各搭一组 A 字架，让四条底边保持平行。",
+        "cardIds": [
+          "floor_3_p1_a",
+          "floor_3_p1_b",
+          "floor_3_p2_a",
+          "floor_3_p2_b"
+        ],
+        "freezeDuringBuild": false,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "short_edge_backward_10"
+      },
+      {
+        "id": "floor_3_deck_step",
+        "order": 3,
+        "title": "塔身第 2 层横梁",
+        "description": "横梁长边朝左右，前后两侧均匀受力。",
+        "cardIds": [
+          "floor_3_deck"
+        ],
+        "freezeDuringBuild": false,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "flat_landscape"
+      },
+      {
+        "id": "floor_5_step",
+        "order": 4,
+        "title": "塔身第 3 层支撑",
+        "description": "左右各搭一组 A 字架，两条脊线平行。",
+        "cardIds": [
+          "floor_5_p1_a",
+          "floor_5_p1_b",
+          "floor_5_p2_a",
+          "floor_5_p2_b"
+        ],
+        "freezeDuringBuild": false,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "short_edge_right_10"
+      },
+      {
+        "id": "floor_5_deck_step",
+        "order": 5,
+        "title": "塔身第 3 层横梁",
+        "description": "横梁长边朝前后，左右各压住一道脊线。",
+        "cardIds": [
+          "floor_5_deck"
+        ],
+        "freezeDuringBuild": false,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "flat_portrait"
+      },
+      {
+        "id": "floor_7_step",
+        "order": 6,
+        "title": "塔身第 4 层支撑",
+        "description": "前后各搭一组 A 字架，让四条底边保持平行。",
+        "cardIds": [
+          "floor_7_p1_a",
+          "floor_7_p1_b",
+          "floor_7_p2_a",
+          "floor_7_p2_b"
+        ],
+        "freezeDuringBuild": false,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "short_edge_backward_10"
+      },
+      {
+        "id": "floor_7_deck_step",
+        "order": 7,
+        "title": "塔身第 4 层横梁",
+        "description": "横梁长边朝左右，前后两侧均匀受力。",
+        "cardIds": [
+          "floor_7_deck"
+        ],
+        "freezeDuringBuild": false,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "flat_landscape"
+      }
+    ],
+    "snapshot": {
+      "capturedAt": "2026-12-16T00:00:00.000Z",
+      "source": "live-physics",
+      "originWorld": [
+        0,
+        0,
+        0
+      ],
+      "bounds": {
+        "min": [
+          -1.4,
+          0,
+          -1.4
+        ],
+        "max": [
+          1.4,
+          11.13213,
+          1.4
+        ],
+        "size": [
+          2.8,
+          11.13213,
+          2.8
+        ]
+      },
+      "cards": [
+        {
+          "id": "floor_1_p1_a",
+          "order": 0,
+          "position": [
+            -0.87357,
+            1.38047,
+            0
+          ],
+          "quaternion": [
+            0.541675,
+            0.454519,
+            0.541675,
+            -0.454519
+          ],
+          "suit": "spades",
+          "rank": "A",
+          "color": "black"
+        },
+        {
+          "id": "floor_1_p1_b",
+          "order": 1,
+          "position": [
+            -0.36643,
+            1.38047,
+            0
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            -0.454519,
+            0.541675
+          ],
+          "suit": "hearts",
+          "rank": "2",
+          "color": "red"
+        },
+        {
+          "id": "floor_1_p2_a",
+          "order": 2,
+          "position": [
+            0.36643,
+            1.38047,
+            0
+          ],
+          "quaternion": [
+            0.541675,
+            0.454519,
+            0.541675,
+            -0.454519
+          ],
+          "suit": "clubs",
+          "rank": "3",
+          "color": "black"
+        },
+        {
+          "id": "floor_1_p2_b",
+          "order": 3,
+          "position": [
+            0.87357,
+            1.38047,
+            0
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            -0.454519,
+            0.541675
+          ],
+          "suit": "diamonds",
+          "rank": "4",
+          "color": "red"
+        },
+        {
+          "id": "floor_1_deck",
+          "order": 4,
+          "position": [
+            0,
+            2.77213,
+            0
+          ],
+          "quaternion": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "suit": "spades",
+          "rank": "5",
+          "color": "black"
+        },
+        {
+          "id": "floor_3_p1_a",
+          "order": 5,
+          "position": [
+            0,
+            4.1638,
+            -0.87356
+          ],
+          "quaternion": [
+            0,
+            0.642788,
+            0.766044,
+            0
+          ],
+          "suit": "hearts",
+          "rank": "6",
+          "color": "red"
+        },
+        {
+          "id": "floor_3_p1_b",
+          "order": 6,
+          "position": [
+            0,
+            4.1638,
+            -0.36644
+          ],
+          "quaternion": [
+            0,
+            0.766044,
+            0.642788,
+            0
+          ],
+          "suit": "clubs",
+          "rank": "7",
+          "color": "black"
+        },
+        {
+          "id": "floor_3_p2_a",
+          "order": 7,
+          "position": [
+            0,
+            4.1638,
+            0.36644
+          ],
+          "quaternion": [
+            0,
+            0.642788,
+            0.766044,
+            0
+          ],
+          "suit": "diamonds",
+          "rank": "8",
+          "color": "red"
+        },
+        {
+          "id": "floor_3_p2_b",
+          "order": 8,
+          "position": [
+            0,
+            4.1638,
+            0.87356
+          ],
+          "quaternion": [
+            0,
+            0.766044,
+            0.642788,
+            0
+          ],
+          "suit": "spades",
+          "rank": "9",
+          "color": "black"
+        },
+        {
+          "id": "floor_3_deck",
+          "order": 9,
+          "position": [
+            0,
+            5.55547,
+            0
+          ],
+          "quaternion": [
+            0,
+            0.707107,
+            0,
+            0.707107
+          ],
+          "suit": "hearts",
+          "rank": "10",
+          "color": "red"
+        },
+        {
+          "id": "floor_5_p1_a",
+          "order": 10,
+          "position": [
+            -0.87357,
+            6.94713,
+            0
+          ],
+          "quaternion": [
+            0.541675,
+            0.454519,
+            0.541675,
+            -0.454519
+          ],
+          "suit": "clubs",
+          "rank": "J",
+          "color": "black"
+        },
+        {
+          "id": "floor_5_p1_b",
+          "order": 11,
+          "position": [
+            -0.36643,
+            6.94713,
+            0
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            -0.454519,
+            0.541675
+          ],
+          "suit": "diamonds",
+          "rank": "Q",
+          "color": "red"
+        },
+        {
+          "id": "floor_5_p2_a",
+          "order": 12,
+          "position": [
+            0.36643,
+            6.94713,
+            0
+          ],
+          "quaternion": [
+            0.541675,
+            0.454519,
+            0.541675,
+            -0.454519
+          ],
+          "suit": "spades",
+          "rank": "K",
+          "color": "black"
+        },
+        {
+          "id": "floor_5_p2_b",
+          "order": 13,
+          "position": [
+            0.87357,
+            6.94713,
+            0
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            -0.454519,
+            0.541675
+          ],
+          "suit": "hearts",
+          "rank": "A",
+          "color": "red"
+        },
+        {
+          "id": "floor_5_deck",
+          "order": 14,
+          "position": [
+            0,
+            8.3388,
+            0
+          ],
+          "quaternion": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "suit": "clubs",
+          "rank": "2",
+          "color": "black"
+        },
+        {
+          "id": "floor_7_p1_a",
+          "order": 15,
+          "position": [
+            0,
+            9.73046,
+            -0.87356
+          ],
+          "quaternion": [
+            0,
+            0.642788,
+            0.766044,
+            0
+          ],
+          "suit": "diamonds",
+          "rank": "3",
+          "color": "red"
+        },
+        {
+          "id": "floor_7_p1_b",
+          "order": 16,
+          "position": [
+            0,
+            9.73046,
+            -0.36644
+          ],
+          "quaternion": [
+            0,
+            0.766044,
+            0.642788,
+            0
+          ],
+          "suit": "spades",
+          "rank": "4",
+          "color": "black"
+        },
+        {
+          "id": "floor_7_p2_a",
+          "order": 17,
+          "position": [
+            0,
+            9.73046,
+            0.36644
+          ],
+          "quaternion": [
+            0,
+            0.642788,
+            0.766044,
+            0
+          ],
+          "suit": "hearts",
+          "rank": "5",
+          "color": "red"
+        },
+        {
+          "id": "floor_7_p2_b",
+          "order": 18,
+          "position": [
+            0,
+            9.73046,
+            0.87356
+          ],
+          "quaternion": [
+            0,
+            0.766044,
+            0.642788,
+            0
+          ],
+          "suit": "clubs",
+          "rank": "6",
+          "color": "black"
+        },
+        {
+          "id": "floor_7_deck",
+          "order": 19,
+          "position": [
+            0,
+            11.12213,
+            0
+          ],
+          "quaternion": [
+            0,
+            0.707107,
+            0,
+            0.707107
+          ],
+          "suit": "diamonds",
+          "rank": "7",
+          "color": "red"
+        }
+      ]
+    }
+  },
+  "blueprintChecksum": "fnv1a-e9e98704",
+  "maxCards": 24,
+  "minCards": 16,
+  "heightMultiplier": 5.7,
+  "testDuration": 4,
+  "testType": "STABILITY",
+  "testStages": [
+    {
+      "id": "cloud-citadel_stage_1",
+      "name": "稳定性测试",
+      "testType": "STABILITY",
+      "duration": 4
+    },
+    {
+      "id": "cloud-citadel_stage_2",
+      "name": "风力测试",
+      "testType": "WIND",
+      "duration": 8,
+      "windStrength": 0.02
+    },
+    {
+      "id": "cloud-citadel_stage_3",
+      "name": "落物冲击",
+      "testType": "WEIGHT_DROP",
+      "duration": 5,
+      "weightMass": 0.25,
+      "weightDropOffset": 1.7
+    }
+  ],
+  "tutorial": {
+    "enabled": true,
+    "displayMode": "first-time",
+    "skippable": true,
+    "entryDurationMs": 3800,
+    "entryTitle": {
+      "zh": "云端城堡",
+      "en": "Cloud Citadel"
+    },
+    "entrySubtitle": {
+      "zh": "每层支撑转过 90°，把最高一层的平顶对准落点。",
+      "en": "Alternate supports by 90° and center a flat roof under the weight."
+    },
+    "cues": [
+      {
+        "id": "cue_height",
+        "kind": "height",
+        "enabled": true,
+        "text": {
+          "zh": "自由搭建到 10.1 米",
+          "en": "Build freely to 10.1 m"
+        },
+        "target": {
+          "type": "world",
+          "position": [
+            0,
+            10.1,
+            0
+          ]
+        },
+        "highlight": "pulse",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "pulse",
+            "text": {
+              "zh": "每层支撑转过 90°，把最高一层的平顶对准落点。",
+              "en": "Alternate supports by 90° and center a flat roof under the weight."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "targetHeight": 10.1
+      },
+      {
+        "id": "cue_test",
+        "kind": "test-start",
+        "enabled": true,
+        "text": {
+          "zh": "检查支点，开始测试",
+          "en": "Check the supports and start the test"
+        },
+        "target": {
+          "type": "control",
+          "control": "test"
+        },
+        "highlight": "arrow",
+        "hints": [],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        }
+      },
+      {
+        "id": "cue_success",
+        "kind": "test-success",
+        "enabled": true,
+        "text": {
+          "zh": "结构稳住了！",
+          "en": "The structure held!"
+        },
+        "target": {
+          "type": "none"
+        },
+        "highlight": "pulse",
+        "hints": [],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        }
+      }
+    ]
+  },
+  "scoring": {
+    "baseScore": 850,
+    "unusedCardBonus": 50,
+    "heightBonus": 100
+  },
+  "verification": {
+    "passed": true,
+    "playtestedAt": "2026-12-16T00:00:00.000Z",
+    "blueprintChecksum": "fnv1a-e9e98704"
+  }
+}

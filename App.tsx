@@ -441,7 +441,7 @@ const App: React.FC = () => {
       const stale = saved !== null && saved.id === campaign.id &&
         saved.publishRevision < campaign.publishRevision;
       if (!saved || stale) {
-        if (stale) clearCampaignSession();
+        if (stale) clearActiveCampaign();
         setActiveCampaign(campaign);
         setCampaignProgress(loadCampaignProgress(campaign.id));
       }
@@ -949,6 +949,7 @@ const App: React.FC = () => {
 
   const startBlueprintGuide = useCallback((blueprint: Blueprint, autoPlaceAtCenter = false) => {
     setCardSize(blueprint.cardSize);
+    if (autoPlaceAtCenter && blueprint.steps[0]?.freezeDuringBuild) setIsFreezeMode(true);
     setPointerMode(PointerMode.PLACE);
     setDraggingCardId(null);
     setBlueprintGuide({
@@ -1370,7 +1371,10 @@ const App: React.FC = () => {
     if (activeCustomLevel) return;
     const next = campaignLevels[currentLevelIndex + 1];
     if (next) launchCampaignEntry(next.entry.id);
-    else setShowCampaignSelect(true);
+    else {
+      setAppState(AppState.MENU);
+      setShowCampaignSelect(true);
+    }
   }, [activeCustomLevel, campaignLevels, currentLevelIndex, launchCampaignEntry]);
 
   const saveCustomLevel = useCallback((input: CreateLevelInput, editingId: string | null) => {
@@ -1423,12 +1427,11 @@ const App: React.FC = () => {
         const preparedCards = instantiateBlueprintCards(level.embeddedBlueprint, {
           origin: [0, 0, 0],
           yaw: 0,
-          locked: false,
+          locked: orderedSteps[0]?.freezeDuringBuild ?? false,
           idFactory: sourceId => sourceId,
         }).filter(card => preparedIds.has(card.id)).map(card => ({
           ...card,
           id: `tutorial_pre_${card.id}`,
-          locked: false,
         }));
         preparedCards.forEach(card => liveCardTransformsRef.current.set(card.id, {
           position: [...card.position],
@@ -1982,7 +1985,7 @@ const App: React.FC = () => {
             levelIndex={currentLevelIndex}
             levelCount={activeCustomLevel ? 1 : campaignLevels.length}
             levelName={currentLevel.name[lang]}
-            levelDescription={`${currentLevel.description[lang]}${activeCustomLevel && activeCustomLevel.testStages.length > 1 ? ` · ${lang === 'zh' ? '测试阶段' : 'Test stage'} ${currentTestStageIndex + 1}/${activeCustomLevel.testStages.length}` : ''}`}
+            levelDescription={`${currentLevel.description[lang]}${currentLevel.testStages.length > 1 ? ` · ${lang === 'zh' ? '测试阶段' : 'Test stage'} ${currentTestStageIndex + 1}/${currentLevel.testStages.length}` : ''}`}
             testType={activeTestType}
             requiresBlueprintMatch={currentLevel.requiresBlueprintMatch}
             targetHeight={challengeTargetHeight}
@@ -1995,7 +1998,7 @@ const App: React.FC = () => {
             onRetryChallenge={resetChallenge}
             onUndo={undoCards}
             onRedo={redoCards}
-            onNextChallenge={advanceChallenge}
+            onNextChallenge={activeCustomLevel ? undefined : advanceChallenge}
             interactionEnabled={interactionEnabled}
             theme={theme}
             tutorialEntry={tutorialDirector.entryVisible && activeTutorial ? {

@@ -250,7 +250,7 @@ try {
     logLevel: 'silent',
   });
   const officialLevels = await import(`${pathToFileURL(officialLevelsBundlePath).href}?v=${Date.now()}`);
-  assert.ok(officialLevels.OFFICIAL_LEVELS.length >= 12, 'the official campaign ships at least twelve levels');
+  assert.ok(officialLevels.OFFICIAL_LEVELS.length >= 24, 'the official campaign ships at least 24 levels');
   officialLevels.OFFICIAL_LEVELS.forEach(officialLevel => {
     assert.equal(officialLevel.origin, 'official');
     assert.equal(officialLevel.status, 'published');

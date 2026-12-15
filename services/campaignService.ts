@@ -153,9 +153,16 @@ export const loadCampaignSession = (): CampaignSession | null => {
 export const saveCampaignSession = (session: CampaignSession) => localStorage.setItem(SESSION_KEY, JSON.stringify(session));
 export const clearCampaignSession = () => localStorage.removeItem(SESSION_KEY);
 export const isCampaignSessionValid = (session: CampaignSession, campaign: CampaignDefinition) => {
-  if (session.campaignId !== campaign.id || session.campaignPublishRevision !== campaign.publishRevision) return false;
+  if (session.campaignId !== campaign.id) return false;
   const match = flattenCampaign(campaign).find(item => item.entry.id === session.levelEntryId);
-  return Boolean(match && match.entry.level.id === session.levelId && match.entry.level.publishRevision === session.levelPublishRevision);
+  if (!match || match.entry.level.id !== session.levelId ||
+      match.entry.level.publishRevision !== session.levelPublishRevision) return false;
+  if (session.campaignPublishRevision === campaign.publishRevision) return true;
+  // Official revision 3 only appended chapters. Existing builds still use
+  // the same entries, blueprints and tutorial steps as revision 2.
+  return campaign.id === 'official-campaign' && campaign.publishRevision === 3 &&
+    session.campaignPublishRevision === 2 && session.chapterId === match.chapter.id &&
+    ['chapter-foundations', 'chapter-trials', 'chapter-mastery'].includes(match.chapter.id);
 };
 
 export const downloadCampaign = (campaign: CampaignDefinition) => {

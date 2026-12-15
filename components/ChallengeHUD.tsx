@@ -24,7 +24,7 @@ interface ChallengeHUDProps {
   onStartTest: () => void;
   onRetry: () => void;
   onUndo: () => void;
-  onNext: () => void;
+  onNext?: () => void;
   hasNext: boolean;
 }
 
@@ -60,7 +60,8 @@ const ChallengeHUD: React.FC<ChallengeHUDProps> = ({
         </div>
         <p className="challenge-description">{levelDescription}</p>
         <div className="metric-row">
-          <span>{copy.cards}</span>
+          <span>{copy.cards}{!blueprintRequired && minCards > 0 &&
+            (lang === 'zh' ? ` · 至少 ${minCards} 张` : ` · Min ${minCards}`)}</span>
           <strong className={cardCount >= maxCards ? 'metric-alert' : ''}>{cardCount} / {maxCards}</strong>
         </div>
         <div className="metric-row">
@@ -107,7 +108,11 @@ const ChallengeHUD: React.FC<ChallengeHUDProps> = ({
             )}
             <div className="result-actions">
               <button onClick={onRetry}>{copy.retry}</button>
-              {phase === ChallengePhase.SUCCESS && hasNext && <button className="primary-button" onClick={onNext}>{copy.next}</button>}
+              {phase === ChallengePhase.SUCCESS && onNext && (
+                <button className="primary-button" onClick={onNext}>
+                  {hasNext ? copy.next : lang === 'zh' ? '返回选关' : 'Back to levels'}
+                </button>
+              )}
             </div>
           </section>
         </div>

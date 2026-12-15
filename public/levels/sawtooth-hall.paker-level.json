@@ -1,0 +1,755 @@
+{
+  "schemaVersion": 2,
+  "publishRevision": 1,
+  "id": "sawtooth-hall",
+  "name": {
+    "zh": "锯齿厂房",
+    "en": "Sawtooth Hall"
+  },
+  "description": {
+    "zh": "给前后两座大厅盖上三道屋脊，静置后再迎风。",
+    "en": "Top two halls with three ridges. Let them settle, then face the wind."
+  },
+  "origin": "official",
+  "requiresBlueprintMatch": true,
+  "author": "PaKer",
+  "tags": [
+    "官方",
+    "关卡",
+    "第四章 · 层叠屋顶"
+  ],
+  "createdAt": "2026-12-16T00:00:00.000Z",
+  "updatedAt": "2026-12-16T00:00:00.000Z",
+  "status": "published",
+  "sourceBlueprintId": "sawtooth-hall_blueprint",
+  "embeddedBlueprint": {
+    "schemaVersion": 2,
+    "id": "sawtooth-hall_blueprint",
+    "name": "锯齿厂房",
+    "description": "给前后两座大厅盖上三道屋脊，静置后再迎风。",
+    "author": "PaKer",
+    "category": "architecture",
+    "tags": [
+      "官方",
+      "关卡",
+      "第四章 · 层叠屋顶"
+    ],
+    "createdAt": "2026-12-16T00:00:00.000Z",
+    "updatedAt": "2026-12-16T00:00:00.000Z",
+    "cardSize": "BRIDGE",
+    "cardDimensions": {
+      "width": 1.8,
+      "height": 2.8,
+      "thickness": 0.02
+    },
+    "cardCount": 16,
+    "coordinateSpace": "structure-local",
+    "status": "published",
+    "tolerances": {
+      "horizontal": 0.26,
+      "height": 0.18,
+      "rotationDegrees": 8,
+      "nearHorizontal": 0.55,
+      "nearHeight": 0.4,
+      "nearRotationDegrees": 24
+    },
+    "steps": [
+      {
+        "id": "floor_1_step",
+        "order": 0,
+        "title": "后厅支撑",
+        "description": "左右各搭一组 A 字架，两条脊线平行。",
+        "cardIds": [
+          "floor_1_p1_a",
+          "floor_1_p1_b",
+          "floor_1_p2_a",
+          "floor_1_p2_b"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "short_edge_right_10"
+      },
+      {
+        "id": "floor_1_deck_step",
+        "order": 1,
+        "title": "后厅横梁",
+        "description": "横梁长边朝前后，左右各压住一道脊线。",
+        "cardIds": [
+          "floor_1_deck"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "flat_portrait"
+      },
+      {
+        "id": "floor_3_step",
+        "order": 2,
+        "title": "前厅支撑",
+        "description": "左右各搭一组 A 字架，两条脊线平行。",
+        "cardIds": [
+          "floor_3_p1_a",
+          "floor_3_p1_b",
+          "floor_3_p2_a",
+          "floor_3_p2_b"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "short_edge_right_10"
+      },
+      {
+        "id": "floor_3_deck_step",
+        "order": 3,
+        "title": "前厅横梁",
+        "description": "横梁长边朝前后，左右各压住一道脊线。",
+        "cardIds": [
+          "floor_3_deck"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "flat_portrait"
+      },
+      {
+        "id": "roof_5_step",
+        "order": 4,
+        "title": "后排屋脊",
+        "description": "两张牌用长边着地，前后合成一道低屋脊。",
+        "cardIds": [
+          "roof_5_a",
+          "roof_5_b"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "long_edge_backward_10"
+      },
+      {
+        "id": "roof_6_step",
+        "order": 5,
+        "title": "跨缝屋脊",
+        "description": "两张牌用长边着地，前后合成一道低屋脊。",
+        "cardIds": [
+          "roof_6_a",
+          "roof_6_b"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "long_edge_backward_10"
+      },
+      {
+        "id": "roof_7_step",
+        "order": 6,
+        "title": "前排屋脊",
+        "description": "两张牌用长边着地，前后合成一道低屋脊。",
+        "cardIds": [
+          "roof_7_a",
+          "roof_7_b"
+        ],
+        "freezeDuringBuild": true,
+        "releasePhysicsAfterStep": false,
+        "recommendedPresetId": "long_edge_backward_10"
+      }
+    ],
+    "snapshot": {
+      "capturedAt": "2026-12-16T00:00:00.000Z",
+      "source": "live-physics",
+      "originWorld": [
+        0,
+        0,
+        0
+      ],
+      "bounds": {
+        "min": [
+          -1.4,
+          0,
+          -2.85
+        ],
+        "max": [
+          1.4,
+          4.55946,
+          2.85
+        ],
+        "size": [
+          2.8,
+          4.55946,
+          5.7
+        ]
+      },
+      "cards": [
+        {
+          "id": "floor_1_p1_a",
+          "order": 0,
+          "position": [
+            -0.87357,
+            1.38047,
+            -1.45
+          ],
+          "quaternion": [
+            0.541675,
+            0.454519,
+            0.541675,
+            -0.454519
+          ],
+          "suit": "spades",
+          "rank": "A",
+          "color": "black"
+        },
+        {
+          "id": "floor_1_p1_b",
+          "order": 1,
+          "position": [
+            -0.36643,
+            1.38047,
+            -1.45
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            -0.454519,
+            0.541675
+          ],
+          "suit": "hearts",
+          "rank": "2",
+          "color": "red"
+        },
+        {
+          "id": "floor_1_p2_a",
+          "order": 2,
+          "position": [
+            0.36643,
+            1.38047,
+            -1.45
+          ],
+          "quaternion": [
+            0.541675,
+            0.454519,
+            0.541675,
+            -0.454519
+          ],
+          "suit": "clubs",
+          "rank": "3",
+          "color": "black"
+        },
+        {
+          "id": "floor_1_p2_b",
+          "order": 3,
+          "position": [
+            0.87357,
+            1.38047,
+            -1.45
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            -0.454519,
+            0.541675
+          ],
+          "suit": "diamonds",
+          "rank": "4",
+          "color": "red"
+        },
+        {
+          "id": "floor_1_deck",
+          "order": 4,
+          "position": [
+            0,
+            2.77213,
+            -1.45
+          ],
+          "quaternion": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "suit": "spades",
+          "rank": "5",
+          "color": "black"
+        },
+        {
+          "id": "floor_3_p1_a",
+          "order": 5,
+          "position": [
+            -0.87357,
+            1.38047,
+            1.45
+          ],
+          "quaternion": [
+            0.541675,
+            0.454519,
+            0.541675,
+            -0.454519
+          ],
+          "suit": "hearts",
+          "rank": "6",
+          "color": "red"
+        },
+        {
+          "id": "floor_3_p1_b",
+          "order": 6,
+          "position": [
+            -0.36643,
+            1.38047,
+            1.45
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            -0.454519,
+            0.541675
+          ],
+          "suit": "clubs",
+          "rank": "7",
+          "color": "black"
+        },
+        {
+          "id": "floor_3_p2_a",
+          "order": 7,
+          "position": [
+            0.36643,
+            1.38047,
+            1.45
+          ],
+          "quaternion": [
+            0.541675,
+            0.454519,
+            0.541675,
+            -0.454519
+          ],
+          "suit": "diamonds",
+          "rank": "8",
+          "color": "red"
+        },
+        {
+          "id": "floor_3_p2_b",
+          "order": 8,
+          "position": [
+            0.87357,
+            1.38047,
+            1.45
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            -0.454519,
+            0.541675
+          ],
+          "suit": "spades",
+          "rank": "9",
+          "color": "black"
+        },
+        {
+          "id": "floor_3_deck",
+          "order": 9,
+          "position": [
+            0,
+            2.77213,
+            1.45
+          ],
+          "quaternion": [
+            0,
+            0,
+            0,
+            1
+          ],
+          "suit": "hearts",
+          "rank": "10",
+          "color": "red"
+        },
+        {
+          "id": "roof_5_a",
+          "order": 10,
+          "position": [
+            0,
+            3.67139,
+            -1.66674
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            0.454519,
+            0.541675
+          ],
+          "suit": "clubs",
+          "rank": "J",
+          "color": "black"
+        },
+        {
+          "id": "roof_5_b",
+          "order": 11,
+          "position": [
+            0,
+            3.67139,
+            -1.33326
+          ],
+          "quaternion": [
+            -0.541675,
+            -0.454519,
+            0.541675,
+            0.454519
+          ],
+          "suit": "diamonds",
+          "rank": "Q",
+          "color": "red"
+        },
+        {
+          "id": "roof_6_a",
+          "order": 12,
+          "position": [
+            0,
+            3.67139,
+            -0.16674
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            0.454519,
+            0.541675
+          ],
+          "suit": "spades",
+          "rank": "K",
+          "color": "black"
+        },
+        {
+          "id": "roof_6_b",
+          "order": 13,
+          "position": [
+            0,
+            3.67139,
+            0.16674
+          ],
+          "quaternion": [
+            -0.541675,
+            -0.454519,
+            0.541675,
+            0.454519
+          ],
+          "suit": "hearts",
+          "rank": "A",
+          "color": "red"
+        },
+        {
+          "id": "roof_7_a",
+          "order": 14,
+          "position": [
+            0,
+            3.67139,
+            1.33326
+          ],
+          "quaternion": [
+            -0.454519,
+            -0.541675,
+            0.454519,
+            0.541675
+          ],
+          "suit": "clubs",
+          "rank": "2",
+          "color": "black"
+        },
+        {
+          "id": "roof_7_b",
+          "order": 15,
+          "position": [
+            0,
+            3.67139,
+            1.66674
+          ],
+          "quaternion": [
+            -0.541675,
+            -0.454519,
+            0.541675,
+            0.454519
+          ],
+          "suit": "diamonds",
+          "rank": "3",
+          "color": "red"
+        }
+      ]
+    }
+  },
+  "blueprintChecksum": "fnv1a-ca2b725e",
+  "maxCards": 18,
+  "minCards": 16,
+  "heightMultiplier": 2,
+  "testDuration": 3,
+  "testType": "STABILITY",
+  "testStages": [
+    {
+      "id": "sawtooth-hall_stage_1",
+      "name": "稳定性测试",
+      "testType": "STABILITY",
+      "duration": 3
+    },
+    {
+      "id": "sawtooth-hall_stage_2",
+      "name": "风力测试",
+      "testType": "WIND",
+      "duration": 7,
+      "windStrength": 0.018
+    }
+  ],
+  "tutorial": {
+    "enabled": true,
+    "displayMode": "first-time",
+    "skippable": true,
+    "entryDurationMs": 3800,
+    "entryTitle": {
+      "zh": "锯齿厂房",
+      "en": "Sawtooth Hall"
+    },
+    "entrySubtitle": {
+      "zh": "中间那道屋脊要跨过接缝，前后各落一脚。",
+      "en": "Plant one foot of the middle ridge on each side of the seam."
+    },
+    "cues": [
+      {
+        "id": "cue_floor_1",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "后厅支撑",
+          "en": "Rear hall supports"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 0
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "左右各搭一组 A 字架，两条脊线平行。",
+              "en": "Place an A-frame on each side with parallel ridges."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 0
+      },
+      {
+        "id": "cue_floor_1_deck",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "后厅横梁",
+          "en": "Rear hall deck"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 1
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "横梁长边朝前后，左右各压住一道脊线。",
+              "en": "Run the long edge front to back and cover both ridges."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 1
+      },
+      {
+        "id": "cue_floor_3",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "前厅支撑",
+          "en": "Front hall supports"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 2
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "左右各搭一组 A 字架，两条脊线平行。",
+              "en": "Place an A-frame on each side with parallel ridges."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 2
+      },
+      {
+        "id": "cue_floor_3_deck",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "前厅横梁",
+          "en": "Front hall deck"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 3
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "横梁长边朝前后，左右各压住一道脊线。",
+              "en": "Run the long edge front to back and cover both ridges."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 3
+      },
+      {
+        "id": "cue_roof_5",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "后排屋脊",
+          "en": "Rear ridge"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 4
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "两张牌用长边着地，前后合成一道低屋脊。",
+              "en": "Lean two cards on their long edges to make a low ridge."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 4
+      },
+      {
+        "id": "cue_roof_6",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "跨缝屋脊",
+          "en": "Ridge across the seam"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 5
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "两张牌用长边着地，前后合成一道低屋脊。",
+              "en": "Lean two cards on their long edges to make a low ridge."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 5
+      },
+      {
+        "id": "cue_roof_7",
+        "kind": "blueprint-step",
+        "enabled": true,
+        "text": {
+          "zh": "前排屋脊",
+          "en": "Front ridge"
+        },
+        "target": {
+          "type": "blueprint-step",
+          "stepIndex": 6
+        },
+        "highlight": "blueprint-glow",
+        "hints": [
+          {
+            "delayMs": 8000,
+            "highlight": "blueprint-glow",
+            "text": {
+              "zh": "两张牌用长边着地，前后合成一道低屋脊。",
+              "en": "Lean two cards on their long edges to make a low ridge."
+            }
+          }
+        ],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        },
+        "blueprintStepIndex": 6
+      },
+      {
+        "id": "cue_test",
+        "kind": "test-start",
+        "enabled": true,
+        "text": {
+          "zh": "检查支点，开始测试",
+          "en": "Check the supports and start the test"
+        },
+        "target": {
+          "type": "control",
+          "control": "test"
+        },
+        "highlight": "arrow",
+        "hints": [],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        }
+      },
+      {
+        "id": "cue_success",
+        "kind": "test-success",
+        "enabled": true,
+        "text": {
+          "zh": "结构稳住了！",
+          "en": "The structure held!"
+        },
+        "target": {
+          "type": "none"
+        },
+        "highlight": "pulse",
+        "hints": [],
+        "feedback": {
+          "flash": true,
+          "sound": true
+        }
+      }
+    ]
+  },
+  "scoring": {
+    "baseScore": 500,
+    "unusedCardBonus": 50,
+    "heightBonus": 100
+  },
+  "verification": {
+    "passed": true,
+    "playtestedAt": "2026-12-16T00:00:00.000Z",
+    "blueprintChecksum": "fnv1a-ca2b725e"
+  }
+}

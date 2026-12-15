@@ -168,6 +168,11 @@ export const simulateLevel = async ({
   const stageResults = [];
   let elapsed = settleSeconds;
   for (const stage of stages) {
+    // App.tsx runs another countdown with live physics between test stages.
+    if (stageResults.length) {
+      advance(3);
+      elapsed += 3;
+    }
     if (stage.testType === 'WEIGHT_DROP') {
       const mass = stage.weightMass ?? 0.45;
       const dropHeight = targetHeight + (stage.weightDropOffset ?? 4);
