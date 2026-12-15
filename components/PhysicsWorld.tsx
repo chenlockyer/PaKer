@@ -120,6 +120,7 @@ interface PhysicsWorldProps {
   /** Battle mode: report why a ghost pose is refused so the HUD can explain. */
   onPlacementStatus?: (status: { ok: boolean; reason?: string } | null) => void;
   /** Battle mode: only the active side's loaded ammo may be fired. */
+  paused?: boolean;
   canLaunchCard?: (card: CardData) => boolean;
 }
 
@@ -1060,6 +1061,7 @@ const PhysicsWorld: React.FC<PhysicsWorldProps> = ({
   onBlueprintStepRegression,
   placementGuard,
   onPlacementStatus,
+  paused,
   canLaunchCard,
 }) => {
   
@@ -1134,6 +1136,7 @@ const PhysicsWorld: React.FC<PhysicsWorldProps> = ({
 
     const dimensions = CARD_DIMENSIONS[cardSize];
     const stackCandidates = cards.flatMap(card => {
+      if (canLaunchCard && !canLaunchCard(card)) return [];
       const handle = physicsHandlesRef.current.get(card.id);
       if (!handle) return [];
       const snapshot = handle.getSnapshot();
@@ -1297,7 +1300,7 @@ const PhysicsWorld: React.FC<PhysicsWorldProps> = ({
       lastPrimaryContactWorld: [...activePrimary.contactPointWorld],
       createdAt: Date.now(),
     });
-  }, [cardSize, cards, physicsSettings]);
+  }, [canLaunchCard, cardSize, cards, physicsSettings]);
 
   useFrame(({ clock }) => {
     const nowSeconds = performance.now() / 1000;
@@ -1365,6 +1368,7 @@ const PhysicsWorld: React.FC<PhysicsWorldProps> = ({
 
   return (
     <Physics
+      paused={paused}
       gravity={[0, -9.81, 0]}
       timeStep={1 / 60}
       interpolate

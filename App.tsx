@@ -329,7 +329,16 @@ const App: React.FC = () => {
         card.locked ? { ...card, locked: false } : card
       )));
     }
-    if (next.phase !== previous.phase) {
+    if (next.activeSide !== previous.activeSide && next.phase === 'build') {
+      undoHistoryRef.current = [];
+      redoHistoryRef.current = [];
+      setIsFreezeMode(false);
+      setCurrentPresetId(DEFAULT_PRESETS[0].id);
+      // Hold the completed house in place until both sides settle together.
+      setCards(items => items.map(card => card.owner === previous.activeSide ? { ...card, locked: true } : card));
+    }
+    if (next.phase !== previous.phase || next.activeSide !== previous.activeSide) {
+      setShowBlueprintStudio(false);
       if (next.phase === 'fire') playCountdownSound();
       if (next.phase === 'finished') {
         if (next.outcome?.winner === 'draw') playFailureSound();
@@ -622,7 +631,11 @@ const App: React.FC = () => {
         return;
       }
       const card = cards.find(item => item.id === id);
-      if (card) battle.noteCardRemoved(card);
+      if (!card || card.owner !== battle.state.activeSide || battle.awaitingReady) {
+        setBattleVerdict({ ok: false, reason: 'not-your-turn' });
+        return;
+      }
+      battle.noteCardRemoved(card);
     }
     setCards(prev => {
       const next = prev.filter(c => c.id !== id);
@@ -1220,12 +1233,14 @@ const App: React.FC = () => {
   }, []);
 
   const toggleFreezeMode = useCallback((forceVal?: boolean) => {
+    const owner = appState === AppState.BATTLE ? battle.state.activeSide : null;
+    if (owner && (battle.state.phase !== 'build' || battle.awaitingReady)) return;
     setIsFreezeMode(prev => {
       const newVal = forceVal !== undefined ? forceVal : !prev;
-      setCards(currentCards => currentCards.map(c => ({ ...c, locked: newVal })));
+      setCards(currentCards => currentCards.map(c => owner && c.owner !== owner ? c : { ...c, locked: newVal }));
       return newVal;
     });
-  }, []);
+  }, [appState, battle.awaitingReady, battle.state.activeSide, battle.state.phase]);
 
   const handleHeightChange = useCallback((height: number) => {
     liveHeightRef.current = height;
@@ -1543,7 +1558,7 @@ const App: React.FC = () => {
     if (gameMode === GameMode.CHALLENGE && challengePhase !== ChallengePhase.BUILDING) return;
     // In a battle, undo only exists while building: rewinding poses mid-match
     // would rewrite the collapse score.
-    if (appState === AppState.BATTLE && battle.state.phase !== 'build') return;
+    if (appState === AppState.BATTLE && (battle.awaitingReady || battle.state.phase !== 'build')) return;
     const previous = undoHistoryRef.current.pop();
     if (!previous) return;
     setCards(current => {
@@ -1553,13 +1568,14 @@ const App: React.FC = () => {
       ];
       return previous.cards;
     });
+    if (appState === AppState.BATTLE) battle.restoreBuild(previous.cards);
     setCardSize(previous.cardSize);
     setDraggingCardId(null);
-  }, [appState, battle.state.phase, cardSize, challengePhase, gameMode]);
+  }, [appState, battle.awaitingReady, battle.restoreBuild, battle.state.phase, cardSize, challengePhase, gameMode]);
 
   const redoCards = useCallback(() => {
     if (gameMode === GameMode.CHALLENGE && challengePhase !== ChallengePhase.BUILDING) return;
-    if (appState === AppState.BATTLE && battle.state.phase !== 'build') return;
+    if (appState === AppState.BATTLE && (battle.awaitingReady || battle.state.phase !== 'build')) return;
     const next = redoHistoryRef.current.pop();
     if (!next) return;
     setCards(current => {
@@ -1569,9 +1585,10 @@ const App: React.FC = () => {
       ];
       return next.cards;
     });
+    if (appState === AppState.BATTLE) battle.restoreBuild(next.cards);
     setCardSize(next.cardSize);
     setDraggingCardId(null);
-  }, [appState, battle.state.phase, cardSize, challengePhase, gameMode]);
+  }, [appState, battle.awaitingReady, battle.restoreBuild, battle.state.phase, cardSize, challengePhase, gameMode]);
 
   useEffect(() => {
     if (challengePhase !== ChallengePhase.COUNTDOWN) return;
@@ -1666,7 +1683,7 @@ const App: React.FC = () => {
 
   const battlePhase: BattlePhase = battle.state.phase;
   const battleInputAllowed = appState !== AppState.BATTLE ||
-    BATTLE_INPUT_PHASES.includes(battlePhase);
+    (!battle.awaitingReady && BATTLE_INPUT_PHASES.includes(battlePhase));
   const battlePlacementAllowed = appState !== AppState.BATTLE ||
     BATTLE_PLACEMENT_PHASES.includes(battlePhase);
   const interactionEnabled = (
@@ -1695,9 +1712,9 @@ const App: React.FC = () => {
       saveLibraryMode !== null ||
       tutorialDirector.entryVisible ||
       (appState !== AppState.GAME && appState !== AppState.BATTLE) ||
-      (appState === AppState.BATTLE && !BATTLE_INPUT_PHASES.includes(battle.state.phase)),
+      !battleInputAllowed,
     );
-  }, [appState, battle.state.phase, saveLibraryMode, setInputSuspended, showBattleSetup, showBlueprintStudio, showLevelStudio, showSettings, tutorialDirector.entryVisible]);
+  }, [appState, battleInputAllowed, saveLibraryMode, setInputSuspended, showBattleSetup, showBlueprintStudio, showLevelStudio, showSettings, tutorialDirector.entryVisible]);
 
   const cyclePreset = useCallback((direction: -1 | 1) => {
     if (!interactionEnabled || presets.length === 0) return;
@@ -1707,18 +1724,19 @@ const App: React.FC = () => {
   }, [currentPresetId, interactionEnabled, presets]);
 
   useInputAction('tool.place', event => {
-    if (event.phase === 'down' && interactionEnabled) setPointerMode(PointerMode.PLACE);
+    if (event.phase === 'down' && interactionEnabled && battlePlacementAllowed) setPointerMode(PointerMode.PLACE);
   });
   useInputAction('tool.push', event => {
-    if (event.phase === 'down' && interactionEnabled) setPointerMode(PointerMode.PUSH);
+    if (event.phase === 'down' && interactionEnabled && appState !== AppState.BATTLE) setPointerMode(PointerMode.PUSH);
   });
   useInputAction('tool.delete', event => {
-    if (event.phase === 'down' && interactionEnabled) setPointerMode(PointerMode.DELETE);
+    if (event.phase === 'down' && interactionEnabled && (appState !== AppState.BATTLE || battlePhase === 'build')) setPointerMode(PointerMode.DELETE);
   });
   useInputAction('tool.launch', event => {
     if (
       event.phase === 'down' &&
       interactionEnabled &&
+      (appState !== AppState.BATTLE || battlePhase === 'fire') &&
       gameMode === GameMode.FREE
     ) setPointerMode(PointerMode.LAUNCH);
   });
@@ -1746,7 +1764,7 @@ const App: React.FC = () => {
   useInputAction('action.cancel', event => {
     if (event.phase !== 'down') return;
     setDraggingCardId(null);
-    setPointerMode(PointerMode.PLACE);
+    if (battlePlacementAllowed) setPointerMode(PointerMode.PLACE);
   });
 
   useEffect(() => {
@@ -1824,6 +1842,7 @@ const App: React.FC = () => {
             tutorialWorldTarget={null}
             onTutorialWorldScreenPoint={() => undefined}
             battle={{
+              paused: battle.awaitingReady || battlePhase === 'finished',
               arena: battle.arena,
               activeSide: battle.state.activeSide,
               placingSide: BATTLE_PLACEMENT_PHASES.includes(battle.state.phase)
@@ -1841,6 +1860,8 @@ const App: React.FC = () => {
           />
           <BattleHUD
             lang={lang}
+            awaitingReady={battle.awaitingReady}
+            onReady={battle.ready}
             state={battle.state}
             arena={battle.arena}
             budgets={battle.budgets}
@@ -1862,7 +1883,7 @@ const App: React.FC = () => {
             onRematch={rematchBattle}
             onExit={exitBattle}
             onUndo={undoCards}
-            canUndo={undoHistoryRef.current.length > 0}
+            canUndo={battlePhase === 'build' && undoHistoryRef.current.length > 0}
             onOpenBlueprint={() => setShowBlueprintStudio(true)}
             onClearBlueprint={stopBlueprintGuide}
             blueprintLabel={blueprintGuide?.blueprint.name ?? null}

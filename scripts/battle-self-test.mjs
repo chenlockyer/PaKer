@@ -237,7 +237,11 @@ try {
   engineer = engine.advancePhase(engineer, 400);
   assert.equal(engineer.phase, 'engineer');
   assert.equal(engine.canPlace(engineer, 'A', 'structure', { structure: 0, ammo: 0 }).ok, true);
+  const reload = engine.markEngineerActionUsed(engineer, 'A', 'ammo');
+  assert.equal(reload.sides.A.reserveUsed, 0, 'reloading does not spend a reserve');
+  assert.equal(reload.sides.A.engineerUsedThisTurn, true);
   engineer = engine.markEngineerActionUsed(engineer, 'A');
+  assert.equal(engineer.sides.A.reserveUsed, 1);
   assert.equal(engine.canPlace(engineer, 'A', 'structure', { structure: 0, ammo: 0 }).reason, 'action-already-used');
 
   /* --- resign and round limit -------------------------------------- */

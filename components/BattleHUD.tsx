@@ -60,6 +60,8 @@ export interface BattleHUDProps {
   isFreezeMode: boolean;
   onToggleFreeze: () => void;
   onSetRole: (role: PlacementRole) => void;
+  awaitingReady: boolean;
+  onReady: () => void;
   onSkip: () => void;
   onResign: () => void;
   onRequestCamera: (view: 'global' | 'mine' | 'theirs') => void;
@@ -172,6 +174,8 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
   isFreezeMode,
   onToggleFreeze,
   onSetRole,
+  awaitingReady,
+  onReady,
   onSkip,
   onResign,
   onRequestCamera,
@@ -317,6 +321,32 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
     return `${who} · ${reasonText}`;
   };
 
+  if (awaitingReady) {
+    const player = SIDE_NAME[side][lang];
+    return (
+      <div className="battle-hud ui-scale-surface">
+        <div className="result-layer battle-handoff" role="dialog" aria-modal="true" aria-labelledby="handoff-title">
+          <section className="result-card">
+            <span className="panel-kicker">
+              {isBuild ? copy.buildTitle : `${copy.round} ${state.round} / ${state.config.rounds}`}
+            </span>
+            <h2 id="handoff-title">
+              <i className={`battle-side-pip battle-side-${side.toLowerCase()}`} />
+              {lang === 'zh' ? `请交给${player}` : `Pass to ${player}`}
+            </h2>
+            <p>{isBuild
+              ? (lang === 'zh' ? `建造 ${state.config.buildSeconds} 秒，至少立起 ${MIN_STANDING_CARDS} 张牌` : `Build for ${state.config.buildSeconds}s. Stand at least ${MIN_STANDING_CARDS} cards.`)
+              : (lang === 'zh' ? '先观察战场，再补牌或装填，最后发射。' : 'Inspect the table, reinforce or reload, then fire.')}</p>
+            <p>{lang === 'zh' ? '牌桌和计时已暂停，准备好再继续。' : 'Table and clock paused until you are ready.'}</p>
+            <button className="primary-button" autoFocus onClick={onReady}>
+              {lang === 'zh' ? `${player}准备好了` : `${player} ready`}
+            </button>
+          </section>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="battle-hud ui-scale-surface">
       <header className="battle-topbar">
@@ -449,32 +479,35 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
         )}
       </aside>
 
-      <div className="battle-toolbar">
+      {(isBuild || isEngineer || isFire) && <div className="battle-toolbar">
         <div className="battle-toolbar-row">
           <div className="battle-toolbar-group">
             <span>{copy.tools}</span>
             <button
               className={pointerMode === PointerMode.PLACE ? 'is-active' : ''}
+              disabled={isFire}
               onClick={() => setPointerMode(PointerMode.PLACE)}
             >
               {t.place}
             </button>
             <button
               className={pointerMode === PointerMode.DELETE ? 'is-active' : ''}
+              disabled={!isBuild}
               onClick={() => setPointerMode(PointerMode.DELETE)}
             >
               {t.delete}
             </button>
             <button
               className={pointerMode === PointerMode.LAUNCH ? 'is-active' : ''}
+              disabled={!isFire}
               onClick={() => setPointerMode(PointerMode.LAUNCH)}
             >
               {copy.launchMode}
             </button>
-            <button className={isFreezeMode ? 'is-active' : ''} onClick={onToggleFreeze}>
+            <button disabled={!isBuild} className={isFreezeMode ? 'is-active' : ''} onClick={onToggleFreeze}>
               {isFreezeMode ? copy.freezeOn : copy.freezeOff}
             </button>
-            {(isBuild || isEngineer) && (
+            {isBuild && (
               <button className={blueprintLabel ? 'is-active' : ''} onClick={onOpenBlueprint}>
                 {copy.blueprint}
               </button>
@@ -487,7 +520,7 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
           </div>
         </div>
         <div className="battle-toolbar-row">
-          <div className="battle-toolbar-presets">
+          {!isFire && <div className="battle-toolbar-presets">
             {presets.map(preset => (
               <button
                 key={preset.id}
@@ -499,8 +532,8 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
                 <span>{presetLabel(preset)}</span>
               </button>
             ))}
-          </div>
-          <div className="battle-toolbar-group battle-toolbar-launch">
+          </div>}
+          {isFire && <div className="battle-toolbar-group battle-toolbar-launch">
             <span>{copy.launchMode}</span>
             {LAUNCH_PRESETS.map(option => (
               <button
@@ -511,9 +544,9 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
                 {option[lang]}
               </button>
             ))}
-          </div>
+          </div>}
         </div>
-      </div>
+      </div>}
 
       {(state.phase === 'settle' || (state.phase === 'inspect' && (duration - state.timeLeftMs) < 2200)) && !finished && (
         <div className="battle-banner">

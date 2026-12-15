@@ -27,6 +27,7 @@ import type { BattleArena, BattleCameraRequest, BattleSide } from '../battle/typ
 import type { PlacementGuard } from '../types';
 
 interface BattleSceneProps {
+  paused: boolean;
   arena: BattleArena;
   activeSide: BattleSide;
   placingSide: BattleSide | null;
@@ -386,6 +387,7 @@ const GameScene: React.FC<GameSceneProps> = ({
               onBlueprintProgress={onBlueprintProgress}
               onBlueprintStepComplete={onBlueprintStepComplete}
               onBlueprintStepRegression={onBlueprintStepRegression}
+              paused={battle?.paused}
               placementGuard={battle?.placementGuard}
               onPlacementStatus={battle?.onPlacementStatus}
               canLaunchCard={battle?.canLaunchCard}
