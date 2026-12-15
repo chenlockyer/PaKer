@@ -7,6 +7,7 @@
 import React, { useState } from 'react';
 import {
   BATTLE_LIMITS,
+  MIN_STANDING_CARDS,
   DEFAULT_BATTLE_CONFIG,
   type BattleConfig,
 } from '../battle/types';
@@ -31,7 +32,7 @@ const BattleSetup: React.FC<BattleSetupProps> = ({ lang, initial, onStart, onClo
     ? {
       kicker: '1v1 回合制',
       title: '纸牌攻城',
-      lead: '一人操作蓝红两方，轮流建造堡垒、亲手弹射纸牌，把对手立着的牌打倒一半。',
+      lead: '本地双人共用一套键鼠。蓝方先建，换人后点击准备才开始计时。',
       rules: [
         '建造：双方各有一段建造时间，只能在自己 15×15 格的正方形场地里放牌。',
         '中间是 15 格宽的非战斗区，谁的牌都不能放进中间。',
@@ -46,13 +47,13 @@ const BattleSetup: React.FC<BattleSetupProps> = ({ lang, initial, onStart, onClo
       seconds: '秒',
       start: '开始对战',
       cancel: '取消',
-      hint: '牌数越少节奏越快；回合数默认 6 个，与设计文档的上限 8 一致。',
-      resets: '调整只影响这一局，不会写入存档。',
+      hint: `每方至少立起 ${MIN_STANDING_CARDS} 张牌。每回合可补一张牌，再用己方弹药牌发射。`,
+      resets: '下次对战会沿用本次设置。',
     }
     : {
       kicker: '1v1 TURN BASED',
       title: 'Card Siege',
-      lead: 'One player runs both Blue and Red: build a fortress, then hand-fire cards until half of the other side’s standing cards are down.',
+      lead: 'Share one keyboard and mouse. Blue builds first. Each new player clicks Ready to start their clock.',
       rules: [
         'Build: each side gets its own build window and may only build inside its own 15×15 cell square.',
         'The 15 cell band between both sides is neutral — nothing may be placed there.',
@@ -67,8 +68,8 @@ const BattleSetup: React.FC<BattleSetupProps> = ({ lang, initial, onStart, onClo
       seconds: 's',
       start: 'Start battle',
       cancel: 'Cancel',
-      hint: 'Fewer cards makes a faster match; the default of six rounds matches the design doc’s cap of eight.',
-      resets: 'These settings only affect this match and are not written into a save.',
+      hint: `Stand at least ${MIN_STANDING_CARDS} cards per side. Each turn, add one card and fire your own ammo.`,
+      resets: 'Your settings are remembered for the next match.',
     };
 
   const start = () => onStart({

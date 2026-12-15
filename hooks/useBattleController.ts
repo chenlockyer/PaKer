@@ -92,6 +92,15 @@ export const useBattleController = ({
   const stateRef = useRef(state);
   stateRef.current = state;
 
+  const [awaitingReady, setAwaitingReady] = useState(false);
+  const waitingRef = useRef(false);
+  const ready = useCallback(() => {
+    if (!waitingRef.current) return;
+    lastTickAtRef.current = Date.now();
+    waitingRef.current = false;
+    setAwaitingReady(false);
+  }, []);
+
   const cardsRef = useRef(cards);
   cardsRef.current = cards;
 
@@ -154,6 +163,14 @@ export const useBattleController = ({
     stateRef.current = next;
     setState(next);
     if (next.phase !== previous.phase || next.activeSide !== previous.activeSide) {
+      const handoff = next.activeSide !== previous.activeSide &&
+        (next.phase === 'build' || next.phase === 'inspect');
+      waitingRef.current = handoff;
+      setAwaitingReady(handoff);
+      if (handoff) {
+        pendingRoleRef.current = 'structure';
+        setPendingRole('structure');
+      }
       phaseChangeRef.current?.(next, previous);
     }
   }, []);
@@ -213,7 +230,7 @@ export const useBattleController = ({
     if (!active) return;
     const interval = window.setInterval(() => {
       const current = stateRef.current;
-      if (current.phase === 'idle' || current.phase === 'finished') return;
+      if (waitingRef.current || current.phase === 'idle' || current.phase === 'finished') return;
 
       // Delete / undo can remove cards behind the engine's back; keep the
       // tracked card list in sync with the scene before scoring collapse.
@@ -304,6 +321,7 @@ export const useBattleController = ({
     _rotation?: [number, number, number],
   ): PlacementVerdict => {
     const current = stateRef.current;
+    if (waitingRef.current) return { ok: false, reason: 'wrong-phase' };
     const side = current.activeSide;
     const check = canPlace(current, side, role, usageRef.current[side]);
     if (!check.ok) {
@@ -318,7 +336,7 @@ export const useBattleController = ({
     const current = stateRef.current;
     let next = registerCard(current, card);
     if (current.phase === 'engineer' && card.owner === current.activeSide) {
-      next = advancePhase(markEngineerActionUsed(next, current.activeSide), Date.now());
+      next = advancePhase(markEngineerActionUsed(next, current.activeSide, card.role === 'ammo' ? 'ammo' : 'structure'), Date.now());
     }
     commit(next);
   }, [commit]);
@@ -329,10 +347,15 @@ export const useBattleController = ({
     const current = stateRef.current;
     let next = current;
     added.forEach(card => { next = registerCard(next, card); });
-    if (current.phase === 'engineer' && added[0]?.owner === current.activeSide) {
-      next = advancePhase(markEngineerActionUsed(next, current.activeSide), Date.now());
-    }
     commit(next);
+  }, [commit]);
+
+  // History can bring back previously deleted cards as well as remove them.
+  const restoreBuild = useCallback((snapshot: CardData[]) => {
+    const current = stateRef.current;
+    if (waitingRef.current || current.phase !== 'build') return;
+    const retained = reconcileCards(current, new Set(snapshot.map(card => card.id)));
+    commit(snapshot.reduce(registerCard, retained));
   }, [commit]);
 
   const noteCardRemoved = useCallback((card: CardData) => {
@@ -394,7 +417,8 @@ export const useBattleController = ({
     side: BattleSide = stateRef.current.activeSide,
   ): PlacementVerdict => {
     const current = stateRef.current;
-    if (side !== current.activeSide) return { ok: false, reason: 'not-your-turn' };
+    if (current.phase !== 'build') return { ok: false, reason: 'wrong-phase' };
+    if (waitingRef.current || side !== current.activeSide) return { ok: false, reason: 'not-your-turn' };
     const check = canPlace(current, side, 'structure', usageRef.current[side]);
     if (!check.ok) return { ok: false, reason: check.reason };
     if (positions.length === 0) return { ok: false, reason: 'wrong-phase' };
@@ -411,6 +435,7 @@ export const useBattleController = ({
 
   const skip = useCallback(() => {
     const current = stateRef.current;
+    if (waitingRef.current) return;
     commit(skipPhase(current, current.activeSide, Date.now()));
   }, [commit]);
 
@@ -468,6 +493,9 @@ export const useBattleController = ({
     validateBlueprint,
     noteCardAdded,
     noteCardsAdded,
+    awaitingReady,
+    ready,
+    restoreBuild,
     noteCardRemoved,
     canLaunch,
     noteLaunch,

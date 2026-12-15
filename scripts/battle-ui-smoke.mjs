@@ -10,12 +10,13 @@
  * to docs/screenshots.
  */
 
+import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const SHOTS = path.join(ROOT, 'docs', 'screenshots');
+const SHOTS = process.env.PAKER_SHOTS ?? path.join(ROOT, 'docs', 'screenshots');
 const APP = process.env.PAKER_URL ?? 'http://127.0.0.1:5173/';
 
 const log = (...args) => console.log('[battle-ui]', ...args);
@@ -118,10 +119,21 @@ const drive = async (browser) => {
   await parkMouse();
   await page.screenshot({ path: path.join(SHOTS, 'battle-build.png') });
 
+  const finish = page.getByRole('button', { name: '完成建造' });
+  assert.ok(await finish.isEnabled(), 'blue has enough standing cards');
+  await page.getByRole('button', { name: '撤销' }).click();
+  assert.ok(await finish.isDisabled(), 'undo removes standing cards');
+  await page.keyboard.press('Control+y');
+  await page.waitForTimeout(500);
+  assert.ok(await finish.isEnabled(), 'redo restores standing cards');
+
   // 3. Hand the build to red and place the same blueprint there.
   await page.getByRole('button', { name: '完成建造' }).click();
   await page.waitForTimeout(800);
-  log('phase after finishing blue:', await phaseName());
+  await page.getByRole('button', { name: '红方准备好了' }).click();
+  assert.ok(await page.getByRole('button', { name: '撤销' }).isDisabled(), 'red cannot undo blue');
+  await page.keyboard.press('Control+z');
+  assert.match(await phaseName(), /红方/);
   await page.getByRole('button', { name: '己方' }).click();
   await page.waitForTimeout(900);
   const redSpot = await quickPlaceBlueprint(1, [[0.5, 0.78], [0.46, 0.82], [0.54, 0.74], [0.5, 0.7]]);
@@ -131,16 +143,23 @@ const drive = async (browser) => {
 
   // 4. Finish building and run the settle check.
   await page.getByRole('button', { name: '完成建造' }).click();
-  await page.waitForTimeout(800);
-  log('phase entering settle:', await phaseName(), '| clock', await clock());
-  await page.waitForTimeout(2500);
-  log('settle running:', await phaseName(), '| clock', await clock());
+  await page.locator('.battle-phase-name.phase-settle').waitFor();
+  const blueReady = page.getByRole('button', { name: '蓝方准备好了' });
+  await blueReady.waitFor();
+  await page.screenshot({ path: path.join(SHOTS, 'battle-handoff.png') });
   await page.waitForTimeout(3500);
-  log('after settle:', await phaseName(), '| clock', await clock());
-  await page.waitForTimeout(1000);
+  await blueReady.click();
+  assert.match(await phaseName(), /检查战场/);
+  await page.getByRole('button', { name: '跳过' }).waitFor();
+  assert.equal(await page.getByRole('button', { name: '蓝图' }).count(), 0);
   log('blue collapse:', await collapseText(0), '|| red:', await collapseText(1));
   await parkMouse();
   await page.screenshot({ path: path.join(SHOTS, 'battle-turn.png') });
+
+  await page.getByRole('button', { name: '跳过' }).click();
+  await page.getByRole('button', { name: '放弃攻击' }).click();
+  await page.getByRole('button', { name: '红方准备好了' }).click();
+  assert.match(await phaseName(), /红方/);
 
   // 5. Resign to capture the result panel.
   page.on('dialog', dialog => dialog.accept());

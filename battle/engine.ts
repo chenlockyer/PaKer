@@ -472,14 +472,18 @@ export const blueprintFits = (
   positions: [number, number, number][],
 ) => positions.every(position => isInsideZone(arena, side, position));
 
-export const markEngineerActionUsed = (state: BattleState, side: BattleSide): BattleState => ({
+export const markEngineerActionUsed = (
+  state: BattleState,
+  side: BattleSide,
+  role: PlacementRole = 'structure',
+): BattleState => ({
   ...state,
   sides: {
     ...state.sides,
     [side]: {
       ...state.sides[side],
       engineerUsedThisTurn: true,
-      reserveUsed: state.sides[side].reserveUsed + 1,
+      reserveUsed: state.sides[side].reserveUsed + (role === 'structure' ? 1 : 0),
     },
   },
 });
