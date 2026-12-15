@@ -89,8 +89,8 @@ const DEFAULT_FLICK_PARAMETERS: FlickParameters = {
   minimumSpeed: 2.5,
   maximumSpeed: 24.5,
   maximumForce: 150,
-  strokeDistance: 0.45,
-  maximumActuationMs: 250,
+  strokeDistance: 1,
+  maximumActuationMs: 50,
   linearDamping: 0.08,
   angularDamping: 0.08,
 };
@@ -1361,7 +1361,7 @@ const PhysicsLab: React.FC<PhysicsLabProps> = ({ lang, cardSize, onClose }) => {
               {([
                 ['minimumSpeed', 'MIN SPEED', 0, 10, 0.1],
                 ['maximumSpeed', 'MAX SPEED', 5, 50, 0.5],
-                ['maximumForce', 'MAX FORCE', 20, 400, 5],
+                ['maximumForce', 'MAX FORCE', 20, 2000, 10],
                 ['strokeDistance', 'STROKE', 0.1, 1.5, 0.05],
                 ['maximumActuationMs', 'CONTACT MS', 50, 500, 10],
                 ['linearDamping', 'LINEAR DAMP', 0, 1, 0.01],

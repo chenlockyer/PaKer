@@ -25,19 +25,24 @@ try {
   };
 
   assert.deepEqual(service.loadPhysicsSettings(storage), service.DEFAULT_PHYSICS_SETTINGS);
+  assert.equal(service.DEFAULT_PHYSICS_SETTINGS.cardMass, 0.1);
+  assert.equal(service.DEFAULT_PHYSICS_SETTINGS.launchMaximumSpeed, 24.5);
+  assert.equal(service.DEFAULT_PHYSICS_SETTINGS.launchMaximumForce, 150);
+  assert.equal(service.DEFAULT_PHYSICS_SETTINGS.launchStrokeDistance, 1);
+  assert.equal(service.DEFAULT_PHYSICS_SETTINGS.launchMaximumActuationMs, 50);
   const normalized = service.normalizePhysicsSettings({
     ...service.DEFAULT_PHYSICS_SETTINGS,
     cardMass: 99,
     cardFriction: -2,
     launchMinimumSpeed: 30,
     launchMaximumSpeed: 10,
-    launchMaximumForce: 999,
+    launchMaximumForce: 9999,
     meterOneWayDurationMs: Number.NaN,
   });
   assert.equal(normalized.cardMass, 0.5);
   assert.equal(normalized.cardFriction, 0);
   assert.equal(normalized.launchMinimumSpeed, 10);
-  assert.equal(normalized.launchMaximumForce, 400);
+  assert.equal(normalized.launchMaximumForce, 2000);
   assert.equal(normalized.meterOneWayDurationMs, 1200);
   service.persistPhysicsSettings(storage, normalized);
   assert.deepEqual(service.loadPhysicsSettings(storage), normalized);
