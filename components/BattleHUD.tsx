@@ -20,7 +20,7 @@ import {
   type BattleShotRecord,
   type BattleState,
 } from '../battle/types';
-import { phaseDurationMs, totalTurns, turnIndexOf } from '../battle/engine';
+import { isReadyAmmo, phaseDurationMs, totalTurns, turnIndexOf } from '../battle/engine';
 import type { BattleBudgetView, PlacementVerdict } from '../hooks/useBattleController';
 import type { PlacementRole } from '../battle/engine';
 import { BuildControls } from './UIOverlay';
@@ -154,7 +154,7 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
   const budget = budgets[side];
   const duration = phaseDurationMs(state);
   const unlimited = !state.config.timed;
-  const hasAmmo = state.cards.some(card => card.side === state.activeSide && card.role === 'ammo');
+  const hasAmmo = state.cards.some(card => isReadyAmmo(card, side));
   const progress = duration > 0 ? Math.max(0, Math.min(1, state.timeLeftMs / duration)) : 0;
   const turn = Math.min(turnIndexOf(state) + 1, totalTurns(state));
   const isBuild = state.phase === 'build';

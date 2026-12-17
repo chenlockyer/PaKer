@@ -182,6 +182,15 @@ const drive = async (browser) => {
   await page.getByRole('button', { name: '红方准备好了' }).click();
   assert.match(await phaseName(), /红方/);
 
+  // Pass as red, then reinforce as blue. The previous shot must not trigger aim mode.
+  await page.getByRole('button', { name: '跳过' }).click();
+  await blueReady.click();
+  await page.getByRole('button', { name: /储备牌.*加固/ }).click();
+  await clickAt(0.31, 0.6);
+  await page.locator('.battle-phase-name.phase-resolve').waitFor();
+  assert.equal(await page.locator('.launch-preset-selector').count(), 0);
+  await page.getByRole('button', { name: '红方准备好了' }).click();
+
   // 5. Resign to capture the result panel.
   page.on('dialog', dialog => dialog.accept());
   await page.getByRole('button', { name: '认输' }).click();

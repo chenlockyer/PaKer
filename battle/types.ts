@@ -50,6 +50,8 @@ export interface BattleCardRecord {
   id: string;
   side: BattleSide;
   role: 'structure' | 'ammo';
+  /** Spent ammo stays on the table but cannot launch again. */
+  spent?: boolean;
   /** True when the card was placed on an edge rather than lying flat. */
   standing: boolean;
   basePosition: [number, number, number];

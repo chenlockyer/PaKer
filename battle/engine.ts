@@ -210,6 +210,9 @@ export const resolveRoundLimit = (state: BattleState, nowMs: number): BattleStat
   return finish(state, { winner: 'draw', reason: 'round-limit', detail: '倒塌率与站牌数都很接近' }, nowMs);
 };
 
+export const isReadyAmmo = (card: BattleCardRecord, side: BattleSide) =>
+  card.side === side && card.role === 'ammo' && !card.spent;
+
 export const advancePhase = (state: BattleState, nowMs = 0): BattleState => {
   switch (state.phase) {
     case 'build':
@@ -250,7 +253,8 @@ export const advancePhase = (state: BattleState, nowMs = 0): BattleState => {
     case 'inspect':
       return withPhase(state, 'engineer', nowMs);
     case 'engineer':
-      return withPhase(state, 'fire', nowMs);
+      return withPhase(state, state.cards.some(card => isReadyAmmo(card, state.activeSide))
+        ? 'fire' : 'resolve', nowMs);
     case 'fire':
       return withPhase(state, 'resolve', nowMs);
     case 'resolve': {
@@ -496,10 +500,15 @@ export const recordShot = (
   state: BattleState,
   shot: BattleShotRecord,
   nowMs = 0,
+  memberIds: readonly string[] = [],
 ): BattleState => {
   if (state.phase !== 'fire' || shot.side !== state.activeSide) return state;
+  if (!state.cards.some(card => card.id === shot.ammoCardId && isReadyAmmo(card, shot.side))) return state;
+  const launched = new Set([shot.ammoCardId, ...memberIds]);
   const next: BattleState = {
     ...state,
+    cards: state.cards.map(card => launched.has(card.id) && isReadyAmmo(card, shot.side)
+      ? { ...card, spent: true } : card),
     shots: [...state.shots, shot],
     lastShot: shot,
     sides: {

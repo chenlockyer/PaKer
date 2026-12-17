@@ -153,6 +153,10 @@ try {
 
   state = engine.advancePhase(state, 7000);
   assert.equal(state.phase, 'engineer');
+  const load = (match, id) => engine.registerCard(match, {
+    ...makeCard(id, 'A', [0, 0.01, 10], FLAT_EULER), role: 'ammo',
+  });
+  state = load(load(state, 'ammo-a-1'), 'stacked');
   state = engine.advancePhase(state, 8000);
   assert.equal(state.phase, 'fire');
 
@@ -171,12 +175,27 @@ try {
     collapseAfter: { A: 0, B: 0 },
     at: 9000,
   };
-  state = engine.recordShot(state, shot, 9000);
+  state = engine.recordShot(state, shot, 9000, ['stacked']);
   assert.equal(state.phase, 'resolve', 'launching moves straight to resolve');
   assert.equal(state.shots.length, 1);
   state = engine.advancePhase(state, 10_000);
   assert.equal(state.phase, 'inspect');
   assert.equal(state.activeSide, 'B', 'turn order alternates');
+
+  // B passes. A reinforces on the next turn with only spent cards on the table.
+  let again = engine.advancePhase(state);
+  again = engine.skipPhase(again, 'B');
+  assert.equal(again.phase, 'resolve');
+  again = engine.advancePhase(engine.advancePhase(again));
+  assert.equal(again.activeSide, 'A');
+  assert.equal(again.phase, 'engineer');
+  assert.equal(again.cards.filter(card => card.spent).length, 2);
+  const reinforced = engine.markEngineerActionUsed(again, 'A', 'structure');
+  assert.equal(engine.advancePhase(reinforced).phase, 'resolve');
+  const reloaded = engine.advancePhase(load(again, 'fresh'));
+  assert.equal(reloaded.phase, 'fire');
+  assert.deepEqual(reloaded.cards.filter(card => engine.isReadyAmmo(card, 'A')).map(card => card.id), ['fresh']);
+  assert.equal(engine.recordShot(reloaded, shot), reloaded, 'spent ammo cannot be fired again');
 
   /* --- collapse rule ------------------------------------------------ */
   let collapse = readyState(engine, { count: 4 });
@@ -295,7 +314,7 @@ try {
   let quiet = readyState(engine, { count: 4 });
   quiet = engine.advancePhase(quiet, 30);
   quiet = engine.advancePhase(quiet, 40);
-  quiet = engine.advancePhase(quiet, 50);
+  quiet = engine.advancePhase(load(quiet, 'unused'), 50);
   assert.equal(quiet.phase, 'fire');
   quiet = engine.advancePhase(quiet, 60);
   assert.equal(quiet.phase, 'resolve');

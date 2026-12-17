@@ -30,6 +30,7 @@ import {
   blueprintFits,
   canPlace,
   createBattleState,
+  isReadyAmmo,
   markEngineerActionUsed,
   patchLastShot,
   reconcileCards,
@@ -281,7 +282,8 @@ export const useBattleController = ({
     const side = current.activeSide;
     const shot = sideCamera(arena, side, view === 'fire' ? 'mine' : view);
     if (view === 'fire') {
-      const ammo = [...cardsRef.current].reverse().find(card => card.owner === side && card.role === 'ammo');
+      const target = [...current.cards].reverse().find(card => isReadyAmmo(card, side));
+      const ammo = cardsRef.current.find(card => card.id === target?.id);
       if (ammo) {
         const [x, , z] = liveTransforms.current.get(ammo.id)?.position ?? ammo.position;
         const outward = side === 'A' ? 1 : -1;
@@ -380,8 +382,7 @@ export const useBattleController = ({
   const canLaunch = useCallback((card: CardData) => {
     const current = stateRef.current;
     return current.phase === 'fire' &&
-      card.role === 'ammo' &&
-      card.owner === current.activeSide;
+      current.cards.some(item => item.id === card.id && isReadyAmmo(item, current.activeSide));
   }, []);
 
   /** Consume a launch record produced by the physics scene. */
@@ -415,7 +416,7 @@ export const useBattleController = ({
     };
     quietTicksRef.current = 0;
     resolveElapsedRef.current = 0;
-    commit(recordShot(current, shot, Date.now()));
+    commit(recordShot(current, shot, Date.now(), record.members.map(member => member.cardId)));
   }, [commit, snapshotPositions]);
 
   /* ---------------- blueprints ---------------- */
