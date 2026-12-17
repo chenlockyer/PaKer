@@ -169,6 +169,7 @@ const drive = async (browser) => {
 
   assert.match(await page.locator('.battle-role-row .is-active').innerText(), /装填弹药/);
   await clickAt(0.69, 0.6);
+  await page.getByRole('button', { name: '进入发射' }).click();
   await page.locator('.phase-fire').first().waitFor();
   assert.equal(await page.locator('.launch-preset-selector button').count(), 3);
   assert.ok(await page.locator('[data-tutorial-target="tool:PLACE"]').isDisabled());

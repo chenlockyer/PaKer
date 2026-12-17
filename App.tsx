@@ -198,6 +198,8 @@ const App: React.FC = () => {
   // --- STATE: GLOBAL ---
   const [appState, setAppState] = useState<AppState>(AppState.MENU);
   const [gameMode, setGameMode] = useState<GameMode>(GameMode.CHALLENGE);
+  const [showFps, setShowFps] = useState(() => localStorage.getItem('paker.showFps') === 'true');
+  useEffect(() => localStorage.setItem('paker.showFps', String(showFps)), [showFps]);
   const [showSettings, setShowSettings] = useState(false);
   const [showBlueprintStudio, setShowBlueprintStudio] = useState(false);
   const [showLevelStudio, setShowLevelStudio] = useState(false);
@@ -1821,6 +1823,7 @@ const App: React.FC = () => {
       {appState === AppState.BATTLE && (
         <>
           <GameScene
+            showFps={showFps}
             rotationPreset={currentPreset}
             interactionMode={interactionMode}
             pointerMode={pointerMode}
@@ -1908,7 +1911,8 @@ const App: React.FC = () => {
 
       {appState === AppState.GAME && (
         <>
-          <GameScene 
+          <GameScene
+            showFps={showFps}
             rotationPreset={currentPreset}
             interactionMode={interactionMode} 
              pointerMode={pointerMode}
@@ -2039,6 +2043,8 @@ const App: React.FC = () => {
         onClose={() => setShowSettings(false)}
         lang={lang}
         setLang={setLang}
+        showFps={showFps}
+        setShowFps={setShowFps}
         presets={presets}
         onAddPreset={addPreset}
         onUpdatePreset={updatePreset}
@@ -2103,6 +2109,7 @@ const App: React.FC = () => {
 
       {import.meta.env.DEV && appState === AppState.PHYSICS_LAB && (
         <PhysicsLab
+          showFps={showFps}
           lang={lang}
           cardSize={cardSize}
           onClose={() => setAppState(AppState.MENU)}

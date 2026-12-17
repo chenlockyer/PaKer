@@ -42,7 +42,6 @@ export interface BattleConfig {
   /** Card budgets. */
   structureCards: number;
   reserveCards: number;
-  ammoCards: number;
 }
 
 /** One card tracked by the battle, recorded when it is placed. */
@@ -81,6 +80,7 @@ export interface BattleSideState {
   /** Reserve cards spent with the engineer action. */
   reserveUsed: number;
   ammoLaunched: number;
+  ammoLoadedThisTurn: number;
   /** One engineering action and one shot per turn. */
   engineerUsedThisTurn: boolean;
   fireUsedThisTurn: boolean;
@@ -181,7 +181,6 @@ export const DEFAULT_BATTLE_CONFIG: BattleConfig = {
   resolveSeconds: 6,
   structureCards: 30,
   reserveCards: 10,
-  ammoCards: 12,
 };
 
 export const BATTLE_LIMITS = {
@@ -189,7 +188,6 @@ export const BATTLE_LIMITS = {
   buildSeconds: { min: 60, max: 240, step: 15 },
   structureCards: { min: 8, max: 40 },
   reserveCards: { min: 0, max: 10 },
-  ammoCards: { min: 2, max: 12 },
 } as const;
 
 /** A side loses once this share of its standing cards has fallen. */

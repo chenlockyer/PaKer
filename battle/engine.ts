@@ -55,7 +55,7 @@ const emptySide = (side: BattleSide): BattleSideState => ({
   collapse: emptyCollapse(),
   reserveUsed: 0,
   ammoLaunched: 0,
-  engineerUsedThisTurn: false,
+  ammoLoadedThisTurn: 0, engineerUsedThisTurn: false,
   fireUsedThisTurn: false,
 });
 
@@ -144,8 +144,8 @@ const startTurn = (state: BattleState, activeSide: BattleSide, round: number, no
   activeSide,
   round,
   sides: {
-    A: { ...state.sides.A, engineerUsedThisTurn: false, fireUsedThisTurn: false },
-    B: { ...state.sides.B, engineerUsedThisTurn: false, fireUsedThisTurn: false },
+    A: { ...state.sides.A, ammoLoadedThisTurn: 0, engineerUsedThisTurn: false, fireUsedThisTurn: false },
+    B: { ...state.sides.B, ammoLoadedThisTurn: 0, engineerUsedThisTurn: false, fireUsedThisTurn: false },
   },
   phase: 'inspect',
   timeLeftMs: phaseDurationMs(state, 'inspect'),
@@ -419,6 +419,8 @@ export const tick = (
 /* Placement and resources                                             */
 /* ------------------------------------------------------------------ */
 
+export const AMMO_LOAD_LIMIT = 5;
+
 export type PlacementRole = 'structure' | 'ammo';
 
 export interface PlacementUsage {
@@ -453,7 +455,7 @@ export const canPlace = (
         ? { ok: false, reason: 'budget' }
         : { ok: true, reason: 'ok' };
     }
-    return usage.ammo >= state.config.ammoCards
+    return usage.ammo >= AMMO_LOAD_LIMIT
       ? { ok: false, reason: 'budget' }
       : { ok: true, reason: 'ok' };
   }
@@ -461,10 +463,11 @@ export const canPlace = (
     if (side !== state.activeSide) return { ok: false, reason: 'not-your-turn' };
     if (state.sides[side].engineerUsedThisTurn) return { ok: false, reason: 'action-already-used' };
     if (role === 'ammo') {
-      return usage.ammo >= state.config.ammoCards
+      return state.sides[side].ammoLoadedThisTurn >= AMMO_LOAD_LIMIT
         ? { ok: false, reason: 'budget' }
         : { ok: true, reason: 'ok' };
     }
+    if (state.sides[side].ammoLoadedThisTurn > 0) return { ok: false, reason: 'action-already-used' };
     return state.sides[side].reserveUsed >= state.config.reserveCards
       ? { ok: false, reason: 'budget' }
       : { ok: true, reason: 'ok' };
@@ -489,7 +492,8 @@ export const markEngineerActionUsed = (
     ...state.sides,
     [side]: {
       ...state.sides[side],
-      engineerUsedThisTurn: true,
+      ammoLoadedThisTurn: state.sides[side].ammoLoadedThisTurn + Number(role === 'ammo'),
+      engineerUsedThisTurn: role === 'structure' || state.sides[side].ammoLoadedThisTurn + 1 >= AMMO_LOAD_LIMIT,
       reserveUsed: state.sides[side].reserveUsed + (role === 'structure' ? 1 : 0),
     },
   },

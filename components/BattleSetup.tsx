@@ -27,7 +27,6 @@ const BattleSetup: React.FC<BattleSetupProps> = ({ lang, initial, onStart, onClo
   const [buildSeconds, setBuildSeconds] = useState(initial?.buildSeconds ?? DEFAULT_BATTLE_CONFIG.buildSeconds);
   const [structureCards, setStructureCards] = useState(initial?.structureCards ?? DEFAULT_BATTLE_CONFIG.structureCards);
   const [reserveCards, setReserveCards] = useState(initial?.reserveCards ?? DEFAULT_BATTLE_CONFIG.reserveCards);
-  const [ammoCards, setAmmoCards] = useState(initial?.ammoCards ?? DEFAULT_BATTLE_CONFIG.ammoCards);
 
   const copy = lang === 'zh'
     ? {
@@ -44,11 +43,10 @@ const BattleSetup: React.FC<BattleSetupProps> = ({ lang, initial, onStart, onClo
       build: '建造时间',
       structure: '结构牌',
       reserve: '储备牌',
-      ammo: '弹药牌',
       seconds: '秒',
       start: '开始对战',
       cancel: '取消',
-      hint: `每方至少立起 ${MIN_STANDING_CARDS} 张牌。每回合可补一张牌，再用己方弹药牌发射。`,
+      hint: `每方至少立起 ${MIN_STANDING_CARDS} 张牌。弹药不限量，建造时最多放 5 张。每回合可装填 1–5 张弹药或加固 1 张储备牌。`,
       resets: '下次对战会沿用本次设置。',
     }
     : {
@@ -65,11 +63,10 @@ const BattleSetup: React.FC<BattleSetupProps> = ({ lang, initial, onStart, onClo
       build: 'Build time',
       structure: 'Structure',
       reserve: 'Reserve',
-      ammo: 'Ammo',
       seconds: 's',
       start: 'Start battle',
       cancel: 'Cancel',
-      hint: `Stand at least ${MIN_STANDING_CARDS} cards per side. Each turn, add one card and fire your own ammo.`,
+      hint: `Stand at least ${MIN_STANDING_CARDS} cards per side. Unlimited ammo. Place up to 5 during setup, then load up to 5 or reinforce with one reserve each turn.`,
       resets: 'Your settings are remembered for the next match.',
     };
 
@@ -79,7 +76,6 @@ const BattleSetup: React.FC<BattleSetupProps> = ({ lang, initial, onStart, onClo
     buildSeconds: clamp(buildSeconds, BATTLE_LIMITS.buildSeconds.min, BATTLE_LIMITS.buildSeconds.max),
     structureCards: clamp(structureCards, BATTLE_LIMITS.structureCards.min, BATTLE_LIMITS.structureCards.max),
     reserveCards: clamp(reserveCards, BATTLE_LIMITS.reserveCards.min, BATTLE_LIMITS.reserveCards.max),
-    ammoCards: clamp(ammoCards, BATTLE_LIMITS.ammoCards.min, BATTLE_LIMITS.ammoCards.max),
   });
 
   return (
@@ -141,16 +137,6 @@ const BattleSetup: React.FC<BattleSetupProps> = ({ lang, initial, onStart, onClo
               max={BATTLE_LIMITS.reserveCards.max}
               value={reserveCards}
               onChange={event => setReserveCards(Number(event.target.value))}
-            />
-          </label>
-          <label>
-            <span>{copy.ammo}</span>
-            <input
-              type="number"
-              min={BATTLE_LIMITS.ammoCards.min}
-              max={BATTLE_LIMITS.ammoCards.max}
-              value={ammoCards}
-              onChange={event => setAmmoCards(Number(event.target.value))}
             />
           </label>
         </div>

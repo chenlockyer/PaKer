@@ -1351,79 +1351,86 @@ kbd { display: inline-flex; min-width: 20px; height: 18px; align-items: center; 
 
 /* Card Siege: keep the shared build controls anchored to their usual edges. */
 .battle-hud {
-  --blue: #54d2ff;
-  --red: #ff7b82;
+  --blue: #106ca1;
+  --red: #b53749;
   --team: var(--blue);
-  --night: #101e32;
+  --ink: #263744;
+  --muted: #536575;
+  --faint: #617383;
+  --surface: #fffdf8;
+  --surface-raised: #fff;
+  --surface-soft: #eef1f3;
+  --surface-hover: #e7edf1;
+  --line: #dce1e4;
+  --line-strong: #bcc9d0;
   color: var(--ink);
   container-type: inline-size;
 }
 .battle-hud.turn-B { --team: var(--red); }
 .battle-hud::before {
   content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(180deg, #08182de8, transparent 112px),
-    radial-gradient(ellipse 360px 370px at 100% 130px, #08182de8 15%, #08182dbf 56%, transparent 100%);
+  background: linear-gradient(180deg, #fffdf8fa, transparent 112px);
 }
 .battle-topbar {
   position: absolute; inset: 0 0 auto; height: 58px; padding: 0 18px 0 92px;
-  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; color: white;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
-.siege-round { display: grid; gap: 2px; font-size: 12px; text-shadow: 0 1px 4px #07172c; }
+.siege-round { display: grid; gap: 2px; font-size: 12px; }
 .siege-round b { font-size: 18px; }
-.siege-round small { color: #e0ecfa; }
+.siege-round small { color: var(--muted); }
 .battle-topbar .top-actions { justify-self: end; }
-.battle-topbar .top-actions button { color: white; border-color: #ffffff38; }
-.battle-topbar .top-actions button:hover { background: #ffffff25; }
+.battle-topbar .top-actions button { color: var(--ink); border-color: var(--line); }
+.battle-topbar .top-actions button:hover { background: var(--surface-hover); }
 .siege-score {
   position: relative; left: -37px; display: grid; align-items: center;
   grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); width: min(58cqw, 740px);
   filter: drop-shadow(0 3px 6px #09182d44); pointer-events: auto;
 }
-.battle-core { --side: var(--blue); background: linear-gradient(90deg, #10233cd9, #10233c); padding: 7px 18px 8px 24px; clip-path: polygon(0 0,100% 0,100% 100%,14px 100%); }
+.battle-core { --side: var(--blue); background: linear-gradient(90deg, #fffdf8ed, #fffdf8); padding: 7px 18px 8px 24px; clip-path: polygon(0 0,100% 0,100% 100%,14px 100%); }
 .team-B { --side: var(--red); padding-inline: 18px 24px; clip-path: polygon(0 0,100% 0,calc(100% - 14px) 100%,0 100%); }
 .battle-core > div:first-child { display: flex; align-items: center; gap: 10px; font-size: 13px; }
 .battle-core strong { color: var(--side); }
-.battle-core small { color: #ccdaec; font-size: 11px; }
+.battle-core small { color: var(--muted); font-size: 11px; }
 .battle-core b { margin-inline-start: auto; white-space: nowrap; }
 .team-B > div:first-child { flex-direction: row-reverse; }
 .team-B b { margin: 0 auto 0 0; }
 .siege-gauge { height: 4px; margin-top: 5px; background: var(--side); opacity: .58; }
 .is-current .siege-gauge { opacity: 1; box-shadow: 0 0 8px var(--side); }
-.siege-gauge i { display: block; height: 100%; background: #394860; transition: width .25s; }
+.siege-gauge i { display: block; height: 100%; background: #dce4e8; transition: width .25s; }
 .team-B .siege-gauge i { margin-left: auto; }
 .siege-phase {
   position: relative; display: flex; gap: 12px; align-items: center; justify-content: center;
-  height: 52px; padding: 0 20px; background: #0a1729; border-bottom: 3px solid var(--team);
+  height: 52px; padding: 0 20px; background: #fff; border-bottom: 3px solid var(--team);
   font-size: 15px; color: var(--team); white-space: nowrap;
 }
-.siege-phase > i { position: absolute; bottom: 0; height: 2px; background: white; }
-.battle-clock { font-size: 20px; color: white; }
-.battle-clock.is-urgent { color: #ff996f; }
+.siege-phase > i { position: absolute; bottom: 0; height: 2px; background: var(--team); }
+.battle-clock { font-size: 20px; color: var(--ink); }
+.battle-clock.is-urgent { color: #bd421e; }
 .siege-turn {
-  position: absolute; top: 77px; right: 20px; width: 244px; text-align: right; color: #fff;
-  text-shadow: 0 1px 4px #07152a; font-size: 12px;
+  position: absolute; top: 77px; right: 20px; width: 244px; text-align: right; color: var(--ink);
+  background: #fffdf8f2; padding: 14px; border: 1px solid #dedbd2; border-radius: 14px; box-shadow: 0 6px 22px #40362314; font-size: 12px;
 }
 .battle-budget { display: flex; justify-content: space-between; gap: 12px; }
 .battle-budget div { display: grid; gap: 3px; }
 .battle-budget strong { font: 700 17px/1.25 ui-monospace, monospace; }
 .battle-role-row { display: flex; gap: 2px; margin-block: 14px 10px; }
 .battle-role-row button, .siege-guide {
-  cursor: pointer; border: 0; padding: 9px 12px; background: #11233adb; color: white; font-size: 12px;
+  cursor: pointer; border: 0; padding: 9px 12px; background: var(--surface-soft); color: var(--ink); font-size: 12px;
 }
 .battle-role-row button { flex: 1; border-bottom: 2px solid transparent; }
-.battle-role-row .is-active { color: var(--team); border-color: currentColor; background: var(--night); font-weight: 800; }
-.battle-role-row button:hover { background: #243e5a; }
+.battle-role-row .is-active { color: var(--team); border-color: currentColor; background: color-mix(in srgb, var(--team) 12%, white); font-weight: 800; }
+.battle-role-row button:hover { background: var(--surface-hover); }
 .siege-guide { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); max-width: 34%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .siege-instruction, .battle-verdict { line-height: 1.65; margin: 10px 0; font-weight: 600; }
-.battle-verdict { color: #ffe3a0; background: #201e27ce; padding: 6px; }
+.battle-verdict { color: #88420d; background: #fff0d5; padding: 6px; }
 .siege-advance button {
-  background: var(--team); color: #071830; min-width: 145px; font-size: 13px; font-weight: 800; border: 0;
+  background: var(--team); color: white; min-width: 145px; font-size: 13px; font-weight: 800; border: 0;
   padding: 11px 22px; clip-path: polygon(12px 0,100% 0,100% 100%,0 100%); cursor: pointer;
 }
 .siege-advance button:hover:not(:disabled) { filter: brightness(1.15); }
-.siege-advance button:disabled { color: #e3ebf4; background: #22354bdd; cursor: not-allowed; }
-.siege-turn details { margin-top: 16px; pointer-events: auto; color: white; background: #101e32e6; padding: 8px 12px; }
+.siege-advance button:disabled { color: #576876; background: #e3e8eb; cursor: not-allowed; }
+.siege-turn details { margin-top: 16px; pointer-events: auto; color: var(--ink); background: var(--surface-soft); padding: 8px 12px; }
 .siege-turn summary { cursor: pointer; }
 .battle-shot-row { display: flex; justify-content: space-between; padding-top: 5px; }
 .battle-shot-kicker { display: block; color: var(--team); margin-top: 6px; }
@@ -1432,15 +1439,6 @@ kbd { display: inline-flex; min-width: 20px; height: 18px; align-items: center; 
 .siege-camera button { padding: 3px 5px; color: var(--ink); }
 .siege-camera button:hover { color: var(--accent-ink); }
 .battle-hud :is(.preset-drawer, .tool-dock, .placement-mode, .siege-camera, .launch-mode-callout) {
-  --ink: #fff;
-  --muted: #d4e2f1;
-  --faint: #aebfd3;
-  --line: #c2dbff25;
-  --line-strong: #c2dbff50;
-  --surface: #101e32;
-  --surface-raised: #273a52;
-  --surface-soft: #ffffff08;
-  --surface-hover: #344963;
   --accent: var(--team);
   --accent-soft: color-mix(in srgb, var(--team) 15%, transparent);
   --accent-ink: var(--team);
@@ -1448,17 +1446,17 @@ kbd { display: inline-flex; min-width: 20px; height: 18px; align-items: center; 
   border-radius: 4px;
 }
 .battle-hud .preset-item { min-height: 48px; padding-block: 2px; background: transparent; border-color: transparent; }
-.battle-hud .preset-item:hover { background: #ffffff10; }
+.battle-hud .preset-item:hover { background: var(--surface-hover); }
 .battle-hud .preset-item.is-selected { background: var(--accent-soft); }
 .battle-hud .preset-group h3 { color: var(--faint); margin-bottom: 3px; }
 .battle-hud .preset-grid { gap: 2px; }
 .battle-hud .preset-card-outline { stroke: #526d91; }
 .battle-hud .preset-card-face.is-back { fill: #77afff; }
-.battle-hud .tool-dock button.is-active { color: #0a1729; }
+.battle-hud .tool-dock button.is-active { color: white; }
 .battle-hud .tool-dock .is-active kbd { color: inherit; border-color: #07183050; }
 .battle-hud .launch-mode-callout { bottom: 82px; }
-.battle-hud .launch-mode-callout strong, .battle-hud .launch-preset-selector button.is-active { color: #ffae78; }
-.battle-hud .precision-panel .primary-button { color: #08182d !important; }
+.battle-hud .launch-mode-callout strong, .battle-hud .launch-preset-selector button.is-active { color: #99470c; }
+.battle-hud .precision-panel .primary-button { color: white !important; }
 @media (max-height: 680px) {
   .battle-hud .launch-mode-heading, .battle-hud .launch-mode-hint { display: none; }
 }
@@ -1478,3 +1476,17 @@ kbd { display: inline-flex; min-width: 20px; height: 18px; align-items: center; 
   .battle-core { padding-inline: 12px; }
   .siege-camera { bottom: 122px; }
 }
+
+.fps-option {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 16px; font-size: 13px; cursor: pointer;
+}
+.fps-option input { width: 18px; height: 18px; accent-color: var(--accent); }
+.fps-meter {
+  position: fixed; right: 14px; bottom: 12px; z-index: 60; pointer-events: none;
+  display: flex; gap: 5px; align-items: center; padding: 5px 10px;
+  color: #253c46; background: #fffdf8eb; border: 1px solid #d7dfdd; border-radius: 20px;
+  box-shadow: 0 2px 8px #26374414; font: 600 13px/1.2 ui-monospace, monospace;
+}
+.fps-meter::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #298675; }
+.fps-meter::after { content: "FPS"; font: 600 10px system-ui; color: #566874; }

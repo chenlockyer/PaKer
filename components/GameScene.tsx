@@ -1,8 +1,9 @@
 
 /// <reference types="vite/client" />
 import React, { Suspense, useEffect } from 'react';
+import FrameRate from './FrameRate';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls, PerformanceMonitor, Sky, Stats } from '@react-three/drei';
+import { OrbitControls, PerformanceMonitor, Sky } from '@react-three/drei';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import PhysicsWorld from './PhysicsWorld';
@@ -38,6 +39,7 @@ interface BattleSceneProps {
 }
 
 interface GameSceneProps {
+  showFps: boolean;
   rotationPreset: RotationPreset;
   interactionMode: InteractionMode;
   pointerMode: PointerMode;
@@ -294,7 +296,8 @@ const BattleCameraDirector = ({ request }: { request: BattleCameraRequest | null
   return null;
 };
 
-const GameScene: React.FC<GameSceneProps> = ({ 
+const GameScene: React.FC<GameSceneProps> = ({
+  showFps,
   rotationPreset, 
   interactionMode,
   pointerMode,
@@ -352,7 +355,7 @@ const GameScene: React.FC<GameSceneProps> = ({
           gl={{ powerPreference: 'high-performance', antialias: true }}
           camera={{ position: [0, 8, 12], fov: 45 }}
         >
-          {import.meta.env.DEV && <Stats />}
+          {showFps && <FrameRate />}
           <PerformanceMonitor
             factor={1}
             step={0.15}

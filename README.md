@@ -145,7 +145,7 @@ npm run palace:seed      # 写进桌面客户端存档库并读档验证
 *   **回合**：检查 3s → 工程（默认装填弹药，可改用储备牌加固）→ 发射 → 结算 ≤6s
 *   **倒塌判定**：立着的牌翻面 / 掉 1 格 / 被撞飞 3 格算倒下，倒塌率到 50% 判负
 *   **蓝图**：建造阶段可打开蓝图工作台，一键放置整张结构，或按半透明投影逐步搭建
-*   **资源**：30 结构牌 + 10 储备牌 + 12 弹药牌（开始前可调）
+*   **资源**：30 结构牌 + 10 储备牌 + 无限弹药（每次最多装填 5 张）
 
 ```bash
 npm run test:battle        # 引擎自测（无浏览器）
@@ -171,7 +171,7 @@ Run both sides yourself: build a fortress, then hand-fire cards until half of th
 *   Turns: inspect 3 s → engineer 15 s → fire 20 s → resolve ≤6 s
 *   Collapse: a standing card counts as fallen once it lies flat, drops a cell or flies three cells; 50% loses
 *   Blueprints: drop a saved or official structure in one click, or build along a translucent projection
-*   30 structure + 10 reserve + 12 ammo cards per side
+*   30 structure + 10 reserve + unlimited ammo per side (up to 5 per load)
 
 ```bash
 npm run test:battle        # engine self-test, no browser required

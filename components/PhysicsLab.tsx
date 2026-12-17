@@ -1,7 +1,8 @@
 /// <reference types="vite/client" />
 import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import FrameRate from './FrameRate';
 import { Canvas, type ThreeEvent, useFrame, useThree } from '@react-three/fiber';
-import { Line, OrbitControls, Stats } from '@react-three/drei';
+import { Line, OrbitControls } from '@react-three/drei';
 import {
   CoefficientCombineRule,
   CuboidCollider,
@@ -43,6 +44,7 @@ import { resolveLaunchActuatorStep } from '../physics/launchActuator';
 type PhysicsLabScenario = 'drop' | 'stack' | 'impact' | 'flick';
 
 interface PhysicsLabProps {
+  showFps: boolean;
   lang: 'zh' | 'en';
   cardSize: CardSize;
   onClose: () => void;
@@ -1118,7 +1120,7 @@ const FlickLabScene = ({
   );
 };
 
-const PhysicsLab: React.FC<PhysicsLabProps> = ({ lang, cardSize, onClose }) => {
+const PhysicsLab: React.FC<PhysicsLabProps> = ({ showFps, lang, cardSize, onClose }) => {
   const [scenario, setScenario] = useState<PhysicsLabScenario>('drop');
   const [runId, setRunId] = useState(1);
   const [metrics, setMetrics] = useState<LabMetrics>({ ...EMPTY_METRICS, runs: 1 });
@@ -1399,7 +1401,7 @@ const PhysicsLab: React.FC<PhysicsLabProps> = ({ lang, cardSize, onClose }) => {
           <color attach="background" args={['#dfe5ec']} />
           <ambientLight intensity={0.7} />
           <directionalLight position={[8, 14, 8]} intensity={1.25} castShadow />
-          <Stats />
+          {showFps && <FrameRate />}
           <Suspense fallback={null}>
             <RapierPhysics
               key={`rapier-${scenario}-${runId}`}

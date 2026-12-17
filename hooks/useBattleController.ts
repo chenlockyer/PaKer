@@ -30,6 +30,7 @@ import {
   blueprintFits,
   canPlace,
   createBattleState,
+  AMMO_LOAD_LIMIT,
   isReadyAmmo,
   markEngineerActionUsed,
   patchLastShot,
@@ -58,7 +59,6 @@ export interface BattleBudgetView {
   reserveLeft: number;
   ammoLeft: number;
   structureUsed: number;
-  ammoUsed: number;
   reserveUsed: number;
 }
 
@@ -142,21 +142,19 @@ export const useBattleController = ({
   const budgets = useMemo<Record<BattleSide, BattleBudgetView>>(() => ({
     A: {
       structureUsed: usage.A.structure,
-      ammoUsed: usage.A.ammo,
       reserveUsed: state.sides.A.reserveUsed,
       structureLeft: Math.max(0, state.config.structureCards - usage.A.structure),
       reserveLeft: Math.max(0, state.config.reserveCards - state.sides.A.reserveUsed),
-      ammoLeft: Math.max(0, state.config.ammoCards - usage.A.ammo),
+      ammoLeft: Math.max(0, AMMO_LOAD_LIMIT - (state.phase === 'build' ? usage.A.ammo : state.sides.A.ammoLoadedThisTurn)),
     },
     B: {
       structureUsed: usage.B.structure,
-      ammoUsed: usage.B.ammo,
       reserveUsed: state.sides.B.reserveUsed,
       structureLeft: Math.max(0, state.config.structureCards - usage.B.structure),
       reserveLeft: Math.max(0, state.config.reserveCards - state.sides.B.reserveUsed),
-      ammoLeft: Math.max(0, state.config.ammoCards - usage.B.ammo),
+      ammoLeft: Math.max(0, AMMO_LOAD_LIMIT - (state.phase === 'build' ? usage.B.ammo : state.sides.B.ammoLoadedThisTurn)),
     },
-  }), [state.config, state.sides.A.reserveUsed, state.sides.B.reserveUsed, usage]);
+  }), [state.config, state.phase, state.sides, usage]);
 
   const commit = useCallback((next: BattleState) => {
     const previous = stateRef.current;
@@ -169,7 +167,7 @@ export const useBattleController = ({
       waitingRef.current = handoff;
       setAwaitingReady(handoff);
       if (handoff || next.phase === 'engineer') {
-        const role = next.phase === 'engineer' && usageRef.current[next.activeSide].ammo < next.config.ammoCards
+        const role = next.phase === 'engineer'
           ? 'ammo' : 'structure';
         pendingRoleRef.current = role;
         setPendingRole(role);
@@ -350,7 +348,8 @@ export const useBattleController = ({
     const current = stateRef.current;
     let next = registerCard(current, card);
     if (current.phase === 'engineer' && card.owner === current.activeSide) {
-      next = advancePhase(markEngineerActionUsed(next, current.activeSide, card.role === 'ammo' ? 'ammo' : 'structure'), Date.now());
+      next = markEngineerActionUsed(next, current.activeSide, card.role === 'ammo' ? 'ammo' : 'structure');
+      if (next.sides[current.activeSide].engineerUsedThisTurn) next = advancePhase(next, Date.now());
     }
     commit(next);
   }, [commit]);

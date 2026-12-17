@@ -20,7 +20,7 @@ import {
   type BattleShotRecord,
   type BattleState,
 } from '../battle/types';
-import { isReadyAmmo, phaseDurationMs, totalTurns, turnIndexOf } from '../battle/engine';
+import { AMMO_LOAD_LIMIT, isReadyAmmo, phaseDurationMs, totalTurns, turnIndexOf } from '../battle/engine';
 import type { BattleBudgetView, PlacementVerdict } from '../hooks/useBattleController';
 import type { PlacementRole } from '../battle/engine';
 import { BuildControls } from './UIOverlay';
@@ -183,7 +183,7 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
     reserve: '储备牌',
     reload: '装填弹药',
     hintBuild: '先搭底座再往上加：每张立着的牌都算进倒塌率，倒掉一半就输。',
-    hintEngineer: '放置弹药牌后自动进入发射视角。改放储备牌只能加固建筑。',
+    hintEngineer: '装满 5 张自动进入发射，也可提前发射。装填前可改用 1 张储备牌加固。',
     hintFire: '按住金色高亮的弹药牌蓄力，松手打出去。',
     hintWait: '等待结算，双方都不能操作。',
     camera: '视角',
@@ -231,7 +231,7 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
     reserve: 'Reserve',
     reload: 'Load ammo',
     hintBuild: 'Base first, then stack: every card standing on an edge counts, and half of them falling loses.',
-    hintEngineer: 'One engineering action: place a reserve card or load one ammo card.',
+    hintEngineer: 'Load up to 5 cards or reinforce once. Aim early or fill all 5 to aim automatically.',
     hintFire: 'Press and hold a highlighted ammo card, release to fire.',
     hintWait: 'Resolving — neither side may act.',
     camera: 'Camera',
@@ -348,13 +348,13 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
         <div className="battle-budget">
           <div><span>{copy.structure}</span><strong>{budget.structureLeft}/{state.config.structureCards}</strong></div>
           <div><span>{copy.reserve}</span><strong>{budget.reserveLeft}/{state.config.reserveCards}</strong></div>
-          <div><span>{copy.ammo}</span><strong>{budget.ammoLeft}/{state.config.ammoCards}</strong></div>
+          <div><span>{copy.ammo}</span><strong>{(isBuild || isEngineer) && AMMO_LOAD_LIMIT - budget.ammoLeft + '/' + AMMO_LOAD_LIMIT + ' · '}∞</strong></div>
         </div>
         {(isBuild || isEngineer) && (
           <div className="battle-role-row">
             <button
               className={pendingRole === 'structure' ? 'is-active' : ''}
-              disabled={isEngineer && state.sides[side].engineerUsedThisTurn}
+              disabled={isEngineer && state.sides[side].ammoLoadedThisTurn > 0}
               onClick={() => onSetRole('structure')}
             >
               {isEngineer ? (lang === 'zh' ? '储备牌 · 加固' : 'Reinforce') : copy.structure}
@@ -396,7 +396,7 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
               {copy.finishBuild}
             </button>
           )}
-          {isEngineer && <button onClick={onSkip}>{copy.skip}</button>}
+          {isEngineer && <button onClick={onSkip}>{hasAmmo ? (lang === 'zh' ? '进入发射' : 'Aim now') : copy.skip}</button>}
           {isFire && <button onClick={onSkip}>{copy.skipFire}</button>}
         </div>
         {state.lastShot && <details><summary>{copy.lastShot} · {state.lastShot.knockedCards} {lang === 'zh' ? '张击倒' : 'down'}</summary>

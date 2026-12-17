@@ -19,6 +19,8 @@ interface SettingsModalProps {
   isOpen: boolean;
   onClose: () => void;
   lang: 'en' | 'zh';
+  showFps: boolean;
+  setShowFps: (show: boolean) => void;
   setLang: (lang: 'en' | 'zh') => void;
   presets: RotationPreset[];
   onAddPreset: () => void;
@@ -40,7 +42,7 @@ type Tab = 'general' | 'visuals' | 'physics' | 'controls' | 'presets';
 type PhysicsSettingKey = Exclude<keyof PhysicsSettings, 'schemaVersion'>;
 
 const SettingsModal: React.FC<SettingsModalProps> = ({
-  isOpen, onClose, lang, setLang, presets, onAddPreset, onUpdatePreset,
+  isOpen, onClose, lang, setLang, showFps, setShowFps, presets, onAddPreset, onUpdatePreset,
   onDeletePreset, onResetPresets, cardSize, setCardSize, theme, setTheme,
   uiScaleSetting, setUiScaleSetting, resolvedUiScale,
   physicsSettings, onApplyPhysicsSettings,
@@ -394,6 +396,10 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 <button className={lang === 'zh' ? 'is-selected' : ''} onClick={() => setLang('zh')}><strong>中文</strong><small>简体中文</small></button>
                 <button className={lang === 'en' ? 'is-selected' : ''} onClick={() => setLang('en')}><strong>English</strong><small>English</small></button>
               </div>
+              <label className="fps-option">
+                {lang === 'zh' ? '显示帧率（FPS）' : 'Show frame rate (FPS)'}
+                <input type="checkbox" checked={showFps} onChange={event => setShowFps(event.target.checked)} />
+              </label>
               <div className="section-title section-spaced">
                 <span>02</span>
                 <div>

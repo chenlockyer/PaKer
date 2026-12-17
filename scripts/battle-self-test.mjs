@@ -253,7 +253,7 @@ try {
   assert.equal(removed.cards.filter(card => card.side === 'A').length, 3, 'a deleted card is no longer tracked');
 
   /* --- budgets ----------------------------------------------------- */
-  let budget = engine.createBattleState({ structureCards: 2, ammoCards: 1, rounds: 4 });
+  let budget = engine.createBattleState({ structureCards: 2, rounds: 4 });
   budget = engine.startBattle(budget, 0);
   assert.equal(engine.canPlace(budget, 'A', 'structure', { structure: 0, ammo: 0 }).ok, true);
   assert.equal(engine.canPlace(budget, 'A', 'structure', { structure: 2, ammo: 0 }).reason, 'budget');
@@ -269,7 +269,14 @@ try {
   engineer = engine.advancePhase(engineer, 400);
   assert.equal(engineer.phase, 'engineer');
   assert.equal(engine.canPlace(engineer, 'A', 'structure', { structure: 0, ammo: 0 }).ok, true);
-  const reload = engine.markEngineerActionUsed(engineer, 'A', 'ammo');
+  let reload = engineer;
+  for (let i = 0; i < 5; i++) {
+    assert.equal(engine.canPlace(reload, 'A', 'ammo', { structure: 0, ammo: 50 }).ok, true);
+    reload = engine.markEngineerActionUsed(reload, 'A', 'ammo');
+    assert.equal(engine.canPlace(reload, 'A', 'structure').ok, false);
+  }
+  assert.equal(engine.canPlace(reload, 'A', 'ammo').ok, false);
+  assert.equal(engine.canPlace(budget, 'A', 'ammo', { structure: 0, ammo: 5 }).ok, false);
   assert.equal(reload.sides.A.reserveUsed, 0, 'reloading does not spend a reserve');
   assert.equal(reload.sides.A.engineerUsedThisTurn, true);
   engineer = engine.markEngineerActionUsed(engineer, 'A');
