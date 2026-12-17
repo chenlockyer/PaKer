@@ -142,7 +142,7 @@ npm run palace:seed      # 写进桌面客户端存档库并读档验证
 一人操作蓝红两方，轮流建造堡垒、亲手弹射纸牌，把对手立着的牌打倒一半。
 物理即规则：没有血条和隐藏伤害，牌面翻倒或被撞飞就是真塌了。
 
-*   **竞技场**：双方各一块 15×15 格的场地（一格 = 地面小网格 0.9），中间 15 格非战斗区
+*   **竞技场**：双方各一块 15×15 格的场地（一格 = 地面小网格 0.9），中间 7.5 格非战斗区（原来的一半，红蓝双方挨得更近）
 *   **建造**：默认不限时，可在开局设置中开启计时。只能在自己的场地放牌；结束建造至少要立起 4 张站牌
 *   **稳定检查**：建造结束强制解除冻结，结构自己站住才算数
 *   **回合**：检查 3s → 工程（默认装填弹药，可改用储备牌加固）→ 发射 → 结算 ≤6s
@@ -169,7 +169,7 @@ npm run test:battle        # 引擎自测（无浏览器）
 
 Run both sides yourself: build a fortress, then hand-fire cards until half of the other side's standing cards are down. There is no health bar — a card that tips flat or gets knocked three cells away is simply down.
 
-*   15 × 15 cell build square per side (a cell is the 0.9 ground grid), with a 15 cell neutral band between them
+*   15 × 15 cell build square per side (a cell is the 0.9 ground grid), with a 7.5 cell neutral band between them (half the old 15)
 *   150 s build per side, then a settle check that forces physics back on; you need at least four standing cards to finish
 *   Turns: inspect 3 s → engineer 15 s → fire 20 s → resolve ≤6 s
 *   Collapse: a standing card counts as fallen once it lies flat, drops a cell or flies three cells; 50% loses

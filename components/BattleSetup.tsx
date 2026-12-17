@@ -11,6 +11,7 @@ import {
   DEFAULT_BATTLE_CONFIG,
   type BattleConfig,
 } from '../battle/types';
+import { BUFFER_CELLS, ZONE_CELLS } from '../battle/arena';
 
 export interface BattleSetupProps {
   lang: 'zh' | 'en';
@@ -34,8 +35,8 @@ const BattleSetup: React.FC<BattleSetupProps> = ({ lang, initial, onStart, onClo
       title: '纸牌攻城',
       lead: '本地双人共用一套键鼠。蓝方先建，换人后点击准备继续。',
       rules: [
-        '建造：双方只能在自己 15×15 格的正方形场地里放牌。',
-        '中间是 15 格宽的非战斗区，谁的牌都不能放进中间。',
+        `建造：双方只能在自己 ${ZONE_CELLS}×${ZONE_CELLS} 格的正方形场地里放牌。`,
+        `中间是 ${BUFFER_CELLS} 格宽的非战斗区，谁的牌都不能放进中间。`,
         '倒坍：原本立着的牌，牌面翻成朝上/朝下、重心掉了 1 格、或被撞飞 3 格，算作倒下。',
         '胜负：每方统计“倒塌率”，站牌倒掉 50% 即判负；也可以直接用蓝图一键放下已存的结构。',
       ],
@@ -54,8 +55,8 @@ const BattleSetup: React.FC<BattleSetupProps> = ({ lang, initial, onStart, onClo
       title: 'Card Siege',
       lead: 'Share one keyboard and mouse. Blue builds first. Each new player clicks Ready to continue.',
       rules: [
-        'Build: each side may only build inside its own 15×15 cell square.',
-        'The 15 cell band between both sides is neutral — nothing may be placed there.',
+        `Build: each side may only build inside its own ${ZONE_CELLS}×${ZONE_CELLS} cell square.`,
+        `The ${BUFFER_CELLS} cell band between both sides is neutral — nothing may be placed there.`,
         'Collapse: a card placed on an edge counts as fallen once it lies flat, drops a cell, or is knocked three cells away.',
         'Win: each side has a collapse rate; 50% of your standing cards going down loses. Saved blueprints can be dropped in one click.',
       ],

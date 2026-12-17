@@ -3,8 +3,9 @@
  *
  * One standard symmetric arena measured in ground grid cells: each side builds
  * inside a 15 × 15 cell square, and the neutral no-build band between the two
- * zones is another 15 cells. A cell is the visible floor grid, 0.9 world units,
- * so one side is 13.5 × 13.5 and the gap between them is 13.5.
+ * zones is 7.5 cells deep — half the original 15 cells, keeping both sides
+ * close. A cell is the visible floor grid, 0.9 world units, so one side is
+ * 13.5 × 13.5 and the gap between them is 6.75.
  */
 
 import type { BattleArena, BattleArenaRect, BattleSide } from './types';
@@ -12,7 +13,7 @@ import type { BattleArena, BattleArenaRect, BattleSide } from './types';
 /** Ground grid cell used by the renderer (`CARD_DIMENSIONS.width / 2`). */
 export const GRID_CELL = 0.9;
 export const ZONE_CELLS = 15;
-export const BUFFER_CELLS = 15;
+export const BUFFER_CELLS = ZONE_CELLS / 2;
 
 const HALF = (ZONE_CELLS * GRID_CELL) / 2;
 const HALF_BUFFER = (BUFFER_CELLS * GRID_CELL) / 2;

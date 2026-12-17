@@ -91,17 +91,22 @@ try {
   const arenaModule = await bundle('battle/arena.ts', 'arena.mjs');
   const arena = arenaModule.getArena('standard');
 
-  /* --- arena: 15 × 15 cells per side, 15 cells of neutral ground ------- */
+  /* --- arena: 15 × 15 cells per side, 7.5 cells of neutral ground ------ */
   assert.ok(Math.abs(arena.cell - 0.9) < 1e-9, 'a cell is one ground grid square');
   const zoneA = arena.zones.A;
   const zoneB = arena.zones.B;
   assert.ok(Math.abs((zoneA.maxX - zoneA.minX) - 13.5) < 1e-9, 'build zone is 15 cells wide');
   assert.ok(Math.abs((zoneA.maxZ - zoneA.minZ) - 13.5) < 1e-9, 'build zone is 15 cells deep');
-  assert.ok(Math.abs((arena.buffer.maxZ - arena.buffer.minZ) - 13.5) < 1e-9, 'neutral band is 15 cells deep');
+  assert.ok(Math.abs((arena.buffer.maxZ - arena.buffer.minZ) - 6.75) < 1e-9, 'neutral band is half its old depth');
   assert.ok(Math.abs(zoneA.minZ - arena.buffer.maxZ) < 1e-9, 'zones touch the neutral band');
   assert.ok(Math.abs(arena.buffer.minZ - zoneB.maxZ) < 1e-9);
+  assert.ok(Math.abs(zoneA.minZ - 3.375) < 1e-9, 'blue zone starts 3.375 from center');
+  assert.ok(Math.abs(zoneB.maxZ + 3.375) < 1e-9, 'red zone ends 3.375 from center');
   assert.equal(arenaModule.isInsideZone(arena, 'A', [0, 1, 10]), true);
   assert.equal(arenaModule.isInsideZone(arena, 'A', [0, 1, 0]), false, 'the middle band is neutral');
+  assert.equal(arenaModule.isInsideZone(arena, 'A', [0, 1, 3.3]), false, 'new gap is neutral');
+  assert.equal(arenaModule.isInsideZone(arena, 'A', [0, 1, 3.5]), true, 'zone starts at the new front edge');
+  assert.equal(arenaModule.isInsideZone(arena, 'B', [0, 1, -3.5]), true, 'red zone follows the new front edge');
   assert.equal(arenaModule.isInsideZone(arena, 'B', [0, 1, -10]), true);
   assert.equal(arenaModule.isInsideZone(arena, 'B', [0, 1, 10]), false, 'you cannot build in the enemy zone');
   assert.equal(arenaModule.isInsideZone(arena, 'A', [7.5, 1, 10]), false, 'outside the square');
