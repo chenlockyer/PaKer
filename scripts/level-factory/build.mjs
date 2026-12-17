@@ -533,7 +533,7 @@ const main = async () => {
   console.log('wrote public/official-campaign.json');
 
   await writeReport(findings, runtime, campaign);
-  console.log('wrote docs/level-factory-report.md');
+  console.log('wrote docs/03-关卡制作/官方关卡物理验证报告.md');
 };
 
 const writeReport = async (rows, runtime, campaign) => {
@@ -599,7 +599,8 @@ ${campaign.chapters.map((chapter, index) => `${index + 1}. **${chapter.name.zh}*
   现在 \`Card.tsx\` 在施力前清零，风才是编辑器里那个「风力强度」。
 `;
 
-  await writeFile('docs/level-factory-report.md', content, 'utf8');
+  await mkdir('docs/03-关卡制作', { recursive: true });
+  await writeFile('docs/03-关卡制作/官方关卡物理验证报告.md', content, 'utf8');
 };
 
 await main();
