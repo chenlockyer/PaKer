@@ -1146,6 +1146,11 @@ kbd { display: inline-flex; min-width: 20px; height: 18px; align-items: center; 
 .blueprint-guide-actions button span { font-size: 8px; font-weight: 750; }
 .blueprint-guide-actions button:hover { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
 .blueprint-guide-actions button.danger-text:hover { border-color: var(--danger); color: var(--danger); }
+.blueprint-rotate-hint {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px;
+  margin: 0; padding: 0 11px 10px; color: var(--muted); font-size: 10px; line-height: 1.5;
+}
+.blueprint-rotate-hint kbd { padding: 1px 5px; font-size: 9px; }
 .blueprint-assistance { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 7px; border-top: 1px solid var(--line); }
 .blueprint-assistance button { min-height: 28px; border: 1px solid var(--line); border-radius: 5px; background: var(--surface-soft); color: var(--muted); font-size: 9px; font-weight: 750; }
 .blueprint-assistance button.is-active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent-ink); }
@@ -1415,13 +1420,50 @@ kbd { display: inline-flex; min-width: 20px; height: 18px; align-items: center; 
 .battle-budget div { display: grid; gap: 3px; }
 .battle-budget strong { font: 700 17px/1.25 ui-monospace, monospace; }
 .battle-role-row { display: flex; gap: 2px; margin-block: 14px 10px; }
-.battle-role-row button, .siege-guide {
+.battle-role-row button {
   cursor: pointer; border: 0; padding: 9px 12px; background: var(--surface-soft); color: var(--ink); font-size: 12px;
 }
 .battle-role-row button { flex: 1; border-bottom: 2px solid transparent; }
 .battle-role-row .is-active { color: var(--team); border-color: currentColor; background: color-mix(in srgb, var(--team) 12%, white); font-weight: 800; }
 .battle-role-row button:hover { background: var(--surface-hover); }
-.siege-guide { position: absolute; top: 68px; left: 50%; transform: translateX(-50%); max-width: 34%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.siege-guide {
+  position: absolute; top: 68px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; max-width: 34%;
+  padding: 6px 8px 6px 14px; border: 1px solid #dedbd2; border-radius: 12px;
+  background: #fffdf8f2; box-shadow: 0 6px 22px #40362314; color: var(--ink);
+  font-size: 12px; pointer-events: auto;
+}
+.siege-guide.is-placing {
+  width: max-content; max-width: min(720px, 52%);
+  padding: 7px 9px 7px 14px; flex-wrap: wrap; justify-content: center;
+}
+.siege-guide-heading { display: flex; flex-direction: column; gap: 1px; min-width: 0; text-align: left; }
+.siege-guide.is-placing .siege-guide-heading { flex: 0 1 auto; max-width: 170px; }
+.siege-guide-heading > span {
+  color: var(--team); font-size: 8px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+}
+.siege-guide-heading strong { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.siege-guide-angle {
+  min-width: 48px; padding: 6px; border-radius: 5px; background: var(--surface-soft);
+  color: var(--team); font: 800 14px/1 ui-monospace, monospace; text-align: center;
+}
+.siege-guide-rotate {
+  min-height: 30px; padding: 0 9px; border: 1px solid var(--line); border-radius: 5px;
+  background: var(--surface-soft); color: var(--ink); font-size: 12px; font-weight: 700;
+  white-space: nowrap; cursor: pointer;
+}
+.siege-guide-rotate:hover {
+  border-color: var(--team); background: color-mix(in srgb, var(--team) 12%, white); color: var(--team);
+}
+.siege-guide-hint { display: flex; flex-direction: column; gap: 1px; text-align: left; line-height: 1.35; }
+.siege-guide-hint span { font-weight: 600; white-space: nowrap; }
+.siege-guide-hint small { color: var(--muted); font-size: 10px; }
+.siege-guide-clear {
+  flex: 0 0 auto; width: 26px; height: 26px; margin-left: auto; padding: 0; border: 0;
+  border-radius: 50%; background: var(--surface-soft); color: var(--muted); font-size: 15px; cursor: pointer;
+}
+.siege-guide-clear:hover { background: #f6e0e0; color: var(--danger); }
+.siege-guide:not(.is-placing) .siege-guide-clear { margin-left: 0; }
 .siege-instruction, .battle-verdict { line-height: 1.65; margin: 10px 0; font-weight: 600; }
 .battle-verdict { color: #88420d; background: #fff0d5; padding: 6px; }
 .siege-advance button {

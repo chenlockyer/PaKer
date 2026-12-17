@@ -50,7 +50,7 @@ import {
   playFailureSound,
   playSuccessSound
 } from './services/audioService';
-import { InputAction, useInput, useInputAction } from './input/InputContext';
+import { InputAction, InputActionEvent, useInput, useInputAction } from './input/InputContext';
 import {
   CreateBlueprintInput,
   createBlueprint,
@@ -194,6 +194,39 @@ const DEFAULT_PRESETS: RotationPreset[] = [
   { id: 'long_edge_forward_10', name: 'longEdgeForward10', icon: '◢', shortcut: '9', rotation: [Math.PI / 2 - DEG_10, Math.PI / 2, 0] },
   { id: 'long_edge_backward_10', name: 'longEdgeBackward10', icon: '◣', shortcut: '0', rotation: [Math.PI / 2 + DEG_10, Math.PI / 2, 0] },
 ];
+
+// Keyboard rotation for the blueprint ghost repeats while the key is held,
+// just like the single-card pose controls in PhysicsWorld.
+const useRepeatingInputAction = (
+  action: InputAction,
+  callback: (event: InputActionEvent) => void,
+) => {
+  const callbackRef = useRef(callback);
+  callbackRef.current = callback;
+  const delayRef = useRef<number | null>(null);
+  const intervalRef = useRef<number | null>(null);
+
+  const stop = () => {
+    if (delayRef.current !== null) window.clearTimeout(delayRef.current);
+    if (intervalRef.current !== null) window.clearInterval(intervalRef.current);
+    delayRef.current = null;
+    intervalRef.current = null;
+  };
+
+  useInputAction(action, event => {
+    if (event.phase === 'up') {
+      stop();
+      return;
+    }
+    callbackRef.current(event);
+    stop();
+    delayRef.current = window.setTimeout(() => {
+      intervalRef.current = window.setInterval(() => callbackRef.current(event), 50);
+    }, 220);
+  });
+
+  useEffect(() => stop, []);
+};
 
 const App: React.FC = () => {
   // --- STATE: GLOBAL ---
@@ -1222,12 +1255,16 @@ const App: React.FC = () => {
     setDraggingCardId(null);
   }, [blueprintGuide, isFreezeMode, recordCardHistory]);
 
-  const rotateBlueprintGuide = useCallback((direction: -1 | 1) => {
+  const rotateBlueprintGuideBy = useCallback((deltaRadians: number) => {
     setBlueprintGuide(previous => previous ? {
       ...previous,
-      yaw: previous.yaw + direction * Math.PI / 2,
+      yaw: previous.yaw + deltaRadians,
     } : null);
   }, []);
+
+  const rotateBlueprintGuide = useCallback((direction: -1 | 1) => {
+    rotateBlueprintGuideBy(direction * Math.PI / 2);
+  }, [rotateBlueprintGuideBy]);
 
   const relocateBlueprintGuide = useCallback(() => {
     setPointerMode(PointerMode.PLACE);
@@ -1803,10 +1840,34 @@ const App: React.FC = () => {
     if (event.phase === 'down' && interactionEnabled) toggleFreezeMode();
   });
   useInputAction('preset.previous', event => {
-    if (event.phase === 'down') cyclePreset(-1);
+    if (event.phase !== 'down') return;
+    if (blueprintGuide?.placing) {
+      rotateBlueprintGuideBy(5 * Math.PI / 180);
+      return;
+    }
+    cyclePreset(-1);
   });
   useInputAction('preset.next', event => {
-    if (event.phase === 'down') cyclePreset(1);
+    if (event.phase !== 'down') return;
+    if (blueprintGuide?.placing) {
+      rotateBlueprintGuideBy(-5 * Math.PI / 180);
+      return;
+    }
+    cyclePreset(1);
+  });
+  useRepeatingInputAction('card.yawLeft', event => {
+    if (!blueprintGuide?.placing) return;
+    const degrees = event.originalEvent.altKey ? 45 : event.originalEvent.ctrlKey ? 1 : 10;
+    rotateBlueprintGuideBy(degrees * Math.PI / 180);
+  });
+  useRepeatingInputAction('card.yawRight', event => {
+    if (!blueprintGuide?.placing) return;
+    const degrees = event.originalEvent.altKey ? 45 : event.originalEvent.ctrlKey ? 1 : 10;
+    rotateBlueprintGuideBy(-degrees * Math.PI / 180);
+  });
+  useInputAction('card.resetRotation', event => {
+    if (event.phase !== 'down' || !blueprintGuide?.placing) return;
+    setBlueprintGuide(previous => previous ? { ...previous, yaw: 0 } : previous);
   });
   useInputAction('history.undo', event => {
     if (event.phase === 'down') undoCards();
@@ -1948,6 +2009,8 @@ const App: React.FC = () => {
             onOpenBlueprint={() => setShowBlueprintStudio(true)}
             onClearBlueprint={stopBlueprintGuide}
             blueprintLabel={blueprintGuide?.blueprint.name ?? null}
+            blueprintGuide={blueprintGuide}
+            onRotateBlueprint={rotateBlueprintGuide}
           />
         </>
       )}

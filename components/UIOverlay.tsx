@@ -646,6 +646,16 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
             <button onClick={onRelocateBlueprint}>⌖ <span>{lang === 'zh' ? '重新定位' : 'Relocate'}</span></button>
             <button className="danger-text" onClick={onStopBlueprint}>× <span>{lang === 'zh' ? '结束蓝图' : 'Stop'}</span></button>
           </div>
+          {blueprintGuide.placing && (
+            <p className="blueprint-rotate-hint">
+              <kbd>{formatBinding('card.yawLeft')} / {formatBinding('card.yawRight')}</kbd>
+              <span>{lang === 'zh' ? '旋转' : 'Rotate'}</span>
+              <kbd>{formatBinding('preset.previous')} / {formatBinding('preset.next')}</kbd>
+              <span>{lang === 'zh' ? '微调' : 'Fine'}</span>
+              <kbd>{formatBinding('card.resetRotation')}</kbd>
+              <span>{lang === 'zh' ? '回正' : 'Reset'}</span>
+            </p>
+          )}
         </aside>
       )}
 

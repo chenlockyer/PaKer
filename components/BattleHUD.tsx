@@ -7,6 +7,7 @@
 
 import React, { useMemo } from 'react';
 import {
+  BlueprintGuideState,
   InteractionMode,
   LaunchPreset,
   PointerMode,
@@ -73,6 +74,8 @@ export interface BattleHUDProps {
   onOpenBlueprint: () => void;
   onClearBlueprint: () => void;
   blueprintLabel: string | null;
+  blueprintGuide: BlueprintGuideState | null;
+  onRotateBlueprint: (direction: -1 | 1) => void;
 }
 
 const formatSeconds = (ms: number) => {
@@ -150,6 +153,8 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
   blueprintDrawer,
   onClearBlueprint,
   blueprintLabel,
+  blueprintGuide,
+  onRotateBlueprint,
 }) => {
   const { formatBinding } = useInput();
   const side = state.activeSide;
@@ -214,6 +219,13 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
     blueprintClear: '移除投影',
     blueprintActive: '参考中',
     noBlueprint: '没有可用的蓝图',
+    blueprintPlacing: '选择蓝图原点',
+    blueprintPlaceHint: '移动鼠标预览，点击地面放置',
+    rotateLeft: '左转 90°',
+    rotateRight: '右转 90°',
+    rotateHint: '旋转',
+    fineRotateHint: '微调',
+    resetRotateHint: '回正',
   } : {
     round: 'Round',
     turn: 'turn',
@@ -262,6 +274,13 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
     blueprintClear: 'Clear guide',
     blueprintActive: 'Guiding',
     noBlueprint: 'No saved blueprints',
+    blueprintPlacing: 'Choose blueprint origin',
+    blueprintPlaceHint: 'Move to preview, then click the floor to place',
+    rotateLeft: 'Left 90°',
+    rotateRight: 'Right 90°',
+    rotateHint: 'Rotate',
+    fineRotateHint: 'Fine',
+    resetRotateHint: 'Reset',
   }), [lang]);
 
   const actionHint = () => {
@@ -345,7 +364,48 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
         </nav>
       </header>
 
-      {blueprintLabel && <button className="siege-guide" onClick={onClearBlueprint} title={copy.blueprintClear}>{blueprintLabel} ×</button>}
+      {blueprintLabel && (
+        <div className={`siege-guide ${blueprintGuide?.placing ? 'is-placing' : ''}`}>
+          <div className="siege-guide-heading">
+            {blueprintGuide?.placing && <span>{copy.blueprintPlacing}</span>}
+            <strong>{blueprintLabel}</strong>
+          </div>
+          {blueprintGuide?.placing && (
+            <>
+              <span className="siege-guide-angle" aria-label={lang === 'zh' ? '当前旋转角度' : 'Current rotation'}>
+                {((Math.round(blueprintGuide.yaw * 180 / Math.PI) % 360) + 360) % 360}°
+              </span>
+              <button
+                className="siege-guide-rotate"
+                onClick={() => onRotateBlueprint(-1)}
+                aria-label={copy.rotateLeft}
+                title={copy.rotateLeft}
+              >
+                ↶ 90°
+              </button>
+              <button
+                className="siege-guide-rotate"
+                onClick={() => onRotateBlueprint(1)}
+                aria-label={copy.rotateRight}
+                title={copy.rotateRight}
+              >
+                ↷ 90°
+              </button>
+              <div className="siege-guide-hint">
+                <span>{copy.blueprintPlaceHint}</span>
+                <small>
+                  {formatBinding('card.yawLeft')} / {formatBinding('card.yawRight')} {copy.rotateHint}
+                  {' · '}{formatBinding('preset.previous')} / {formatBinding('preset.next')} {copy.fineRotateHint}
+                  {' · '}{formatBinding('card.resetRotation')} {copy.resetRotateHint}
+                </small>
+              </div>
+            </>
+          )}
+          <button className="siege-guide-clear" onClick={onClearBlueprint} title={copy.blueprintClear} aria-label={copy.blueprintClear}>
+            ×
+          </button>
+        </div>
+      )}
       <aside className="siege-turn">
         <div className="battle-budget">
           <div><span>{copy.structure}</span><strong>{budget.structureLeft}/{state.config.structureCards}</strong></div>
