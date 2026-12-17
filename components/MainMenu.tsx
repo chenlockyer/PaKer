@@ -1,8 +1,11 @@
 /// <reference lib="dom" />
 import React from 'react';
-import { AppTheme } from '../types';
+import { Quaternion, Vector3 } from 'three';
+import type { AppTheme, Blueprint } from '../types';
+import { OFFICIAL_TUTORIAL_BLUEPRINTS } from '../services/officialBlueprints';
 
 interface MainMenuProps {
+  blueprints: Blueprint[];
   onStartChallenge: () => void;
   onStartBattle: () => void;
   onStartFree: () => void;
@@ -111,48 +114,83 @@ function Skyline() {
   </>;
 }
 
-function Siege() {
+// Orthographic view of the saved card planes. Local Y is the face normal.
+function BlueprintFort({ blueprint, x, yaw }: { blueprint: Blueprint; x: number; yaw: number }) {
+  const { width, height } = blueprint.cardDimensions;
+  const view = new Quaternion().setFromAxisAngle(new Vector3(1, 0, 0), .63)
+    .multiply(new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), yaw));
+  const cards = blueprint.snapshot.cards.map(card => {
+    const rotation = view.clone().multiply(new Quaternion().fromArray(card.quaternion));
+    const center = new Vector3(...card.position).applyQuaternion(view);
+    const across = new Vector3(width, 0, 0).applyQuaternion(rotation);
+    const down = new Vector3(0, 0, height).applyQuaternion(rotation);
+    const back = across.x * down.y - across.y * down.x > 0;
+    if (back) across.negate();
+    const origin = center.clone().addScaledVector(across, -.5).addScaledVector(down, -.5);
+    const transform = [across.x / 100, -across.y / 100, down.x / 150, -down.y / 150, origin.x, -origin.y];
+    const suit = ['spades', 'hearts', 'clubs', 'diamonds'].indexOf(card.suit);
+    return {
+      id: card.id, depth: center.z, transform,
+      face: back ? 'back' : Math.max(0, suit),
+      right: Math.abs(center.x) + (Math.abs(across.x) + Math.abs(down.x)) / 2,
+      bottom: -center.y + (Math.abs(across.y) + Math.abs(down.y)) / 2,
+    };
+  }).sort((a, b) => a.depth - b.depth);
+  const scale = Math.min(183 / Math.max(...cards.map(card => card.right)), 165 / blueprint.snapshot.bounds.size[1]);
+  const baseline = 649 - scale * Math.max(...cards.map(card => card.bottom));
+  return <g data-fort={blueprint.name} transform={`translate(${x} ${baseline}) scale(${scale})`}>
+    {cards.map(card => <use key={card.id} href={`#poker-${card.face}`} transform={`matrix(${card.transform.join(' ')})`} />)}
+  </g>;
+}
+
+function Siege({ blueprints }: Pick<MainMenuProps, 'blueprints'>) {
+  const findFort = (name: string) => blueprints.find(bp => bp.name.trim() === name && bp.snapshot.cards.length)
+    ?? OFFICIAL_TUTORIAL_BLUEPRINTS[3];
   return <>
-    <Tower x={245} y={649} rows={3} scale={.79}/>
-    <Tower x={712} y={649} rows={2} scale={1.02}/>
-    {/* The ballista and the cannon sit on separate card platforms. */}
-    <g stroke="#b27a38" strokeWidth="2" strokeLinejoin="round" fill="url(#reverse)">
-      <path d="M157 342l51 -18h151l-53 18v10H157Z"/>
-      <path d="M201 342l23 -73h39l27 73Z"/>
-      <circle cx="245" cy="285" r="24"/><circle cx="245" cy="285" r="11" fill="#db9e55"/>
-      <path d="M146 279l220 -39 5 16 -219 42Z"/>
-      <path d="M348 170Q402 245 336 333L355 252Z" fill="#995c2a"/>
-      <path d="M348 170 172 277 336 333" fill="none"/>
-      <path d="M173 277 386 238l-22 -6 5 16 17 -10" strokeWidth="4"/>
-      <path d="M202 325V153l-53 13 53 20" fill="#4782b5"/>
-      <path d="M597 387l61 -20h168l-62 20v10H597Z"/>
-      <path d="M680 381l25 -66h80l15 66Z"/>
-      <g transform="rotate(20 737 320)">
-        <path d="M580 293h110q99 -17 99 29t-99 29H580Z" fill="url(#reverse)"/>
-        <rect x="573" y="284" width="23" height="76" rx="5"/>
-        <rect x="651" y="290" width="12" height="65" rx="3" fill="#be8446"/>
-        <path d="M603 304h121" strokeWidth="4"/>
+    <BlueprintFort blueprint={findFort('飞镖塔原型')} x={266} yaw={.32} />
+    <BlueprintFort blueprint={findFort('炮台')} x={683} yaw={-.45} />
+    <g transform="translate(0 82)">
+      {/* The ballista and the cannon sit on separate card platforms. */}
+      <g stroke="#b27a38" strokeWidth="2" strokeLinejoin="round" fill="url(#reverse)">
+        <path d="M157 342l51 -18h151l-53 18v10H157Z"/>
+        <path d="M201 342l23 -73h39l27 73Z"/>
+        <circle cx="245" cy="285" r="24"/><circle cx="245" cy="285" r="11" fill="#db9e55"/>
+        <path d="M146 279l220 -39 5 16 -219 42Z"/>
+        <path d="M348 170Q402 245 336 333L355 252Z" fill="#995c2a"/>
+        <path d="M348 170 172 277 336 333" fill="none"/>
+        <path d="M173 277 386 238l-22 -6 5 16 17 -10" strokeWidth="4"/>
+        <path d="M202 325V153l-53 13 53 20" fill="#4782b5"/>
+        <g transform="translate(-18 -32)">
+          <path d="M597 387l61 -20h168l-62 20v10H597Z"/>
+          <path d="M680 381l25 -66h80l15 66Z"/>
+          <g transform="rotate(20 737 320)">
+            <path d="M580 293h110q99 -17 99 29t-99 29H580Z" fill="url(#reverse)"/>
+            <rect x="573" y="284" width="23" height="76" rx="5"/>
+            <rect x="651" y="290" width="12" height="65" rx="3" fill="#be8446"/>
+            <path d="M603 304h121" strokeWidth="4"/>
+          </g>
+          <circle cx="736" cy="353" r="38"/><circle cx="736" cy="353" r="27"/>
+          <path d="M736 326v54m-27-27h54m-46-19 38 38m0-38-38 38"/>
+          <circle cx="736" cy="353" r="9" fill="#c68646"/>
+          <path d="M790 343V208l58 16 -58 21" fill="#c44037"/>
+        </g>
       </g>
-      <circle cx="736" cy="353" r="38"/><circle cx="736" cy="353" r="27"/>
-      <path d="M736 326v54m-27-27h54m-46-19 38 38m0-38-38 38"/>
-      <circle cx="736" cy="353" r="9" fill="#c68646"/>
-      <path d="M790 343V208l58 16 -58 21" fill="#c44037"/>
+      <path d="M369 242Q525 108 701 300M567 235Q483 380 275 319" fill="none" stroke="#936342" strokeDasharray="5 8" opacity=".7"/>
+      <g className="siege-dart">
+        <path d="M-100 0H2" stroke="#a6ebff" strokeWidth="4"/>
+        <path d="M-42 0 -62 -12 -40 -11 -24 0 -40 11 -62 12Z" fill="#277ec3"/>
+        <path d="M10 0 -18 -9 -12 0 -18 9Z" fill="#ecfcff" stroke="#2d6899"/>
+      </g>
+      <g className="siege-shell">
+        <path d="M-74 0 -4 -9V9Z" fill="#ff632c"/>
+        <circle r="11" fill="#ffecaa" stroke="#fa7333" strokeWidth="4"/>
+      </g>
+      <path className="siege-flash" d="m566 236-44 -4 20 -9 -17 -24 29 13 -3 -22Z" fill="#fff8bf"/>
     </g>
-    <path d="M369 242Q525 108 701 300M585 267Q483 380 275 319" fill="none" stroke="#936342" strokeDasharray="5 8" opacity=".7"/>
-    <g className="siege-dart">
-      <path d="M-100 0H2" stroke="#a6ebff" strokeWidth="4"/>
-      <path d="M-42 0 -62 -12 -40 -11 -24 0 -40 11 -62 12Z" fill="#277ec3"/>
-      <path d="M10 0 -18 -9 -12 0 -18 9Z" fill="#ecfcff" stroke="#2d6899"/>
-    </g>
-    <g className="siege-shell">
-      <path d="M-74 0 -4 -9V9Z" fill="#ff632c"/>
-      <circle r="11" fill="#ffecaa" stroke="#fa7333" strokeWidth="4"/>
-    </g>
-    <path className="siege-flash" d="m584 268-44 -4 20 -9 -17 -24 29 13 -3 -22Z" fill="#fff8bf"/>
   </>;
 }
 
-function TitleScene({mode}: {mode: Mode}) {
+function TitleScene({mode, blueprints}: {mode: Mode; blueprints: Blueprint[]}) {
   return <svg className="title-scene" viewBox="0 0 940 800" aria-hidden="true">
     <Deck />
     <g className="title-orbit" fill="none" stroke="#a07c4e">
@@ -167,7 +205,7 @@ function TitleScene({mode}: {mode: Mode}) {
     <g key={mode} className="title-model">
       <g id="card-monument">
         {mode === 'challenge' && <Tower x={470} y={649} rows={5} scale={.86}/>}
-        {mode === 'battle' && <Siege />}
+        {mode === 'battle' && <Siege blueprints={blueprints} />}
         {mode === 'free' && <Skyline />}
       </g>
       <g mask="url(#table-fade)"><use href="#card-monument" transform="translate(0 1298) scale(1 -1)"/></g>
@@ -184,6 +222,7 @@ function TitleScene({mode}: {mode: Mode}) {
 }
 
 const MainMenu: React.FC<MainMenuProps> = ({
+  blueprints,
   onStartChallenge,
   onStartBattle,
   onStartFree,
@@ -207,7 +246,7 @@ const MainMenu: React.FC<MainMenuProps> = ({
   ] as const;
   return (
     <main className="menu-screen ui-scale-surface" data-palette={theme}>
-      <TitleScene mode={active} />
+      <TitleScene mode={active} blueprints={blueprints} />
       <div className="menu-layout">
         <header className="menu-title">
           <span>HOUSE OF CARDS</span>

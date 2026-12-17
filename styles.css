@@ -243,7 +243,7 @@ button:disabled { cursor: not-allowed; opacity: .42; }
   filter: drop-shadow(0 0 5px #ffce77);
 }
 .siege-dart { offset-path: path("M369 242 Q525 108 701 300"); filter: drop-shadow(0 0 4px #7adfff); }
-.siege-shell { offset-path: path("M585 267 Q483 380 275 319"); animation-delay: -1.3s; }
+.siege-shell { offset-path: path("M567 235 Q483 380 275 319"); animation-delay: -1.3s; }
 .siege-flash { animation: muzzle 2.6s linear -1.3s infinite; }
 @keyframes siege-flight {
   0% { offset-distance: 0%; opacity: 0; }

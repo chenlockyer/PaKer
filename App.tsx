@@ -1804,6 +1804,7 @@ const App: React.FC = () => {
       
       {appState === AppState.MENU && (
         <MainMenu 
+           blueprints={blueprints}
            onStartChallenge={startChallenge}
            onStartBattle={() => setShowBattleSetup(true)}
            onStartFree={startFreeBuild}
