@@ -1874,6 +1874,10 @@ const App: React.FC = () => {
             onReady={battle.ready}
             state={battle.state}
             arena={battle.arena}
+            interactionMode={interactionMode}
+            setInteractionMode={setInteractionMode}
+            onRedo={redoCards}
+            canRedo={battlePhase === 'build' && redoHistoryRef.current.length > 0}
             budgets={battle.budgets}
             pendingRole={battle.pendingRole}
             placementVerdict={battleVerdict}

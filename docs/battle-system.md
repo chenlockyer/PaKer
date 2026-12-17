@@ -5,6 +5,10 @@
 
 ![对战界面](screenshots/battle-build.png)
 
+左侧预设、底部工具栏、快捷与精确放置和右上角蓝图入口沿用自由搭建的布局。顶部蓝红色条表示距倒塌判负线还剩多少余量，倒塌率达到 50% 时色条耗尽。右侧可选择牌种、推进回合和展开上次出手记录。
+
+![发射阶段](screenshots/battle-aim.png)
+
 ## 一、为什么是这套规则
 
 设计文档（[pvp-battle-mode-design.md](pvp-battle-mode-design.md)）把对战拆成三件事：
@@ -111,7 +115,8 @@ hooks/
   useBattleController.ts   100 ms 心跳、全牌姿态采样、静止判定、蓝图校验
 components/
   BattleSetup.tsx   开局设置（规则说明 + 回合/时间/预算）
-  BattleHUD.tsx     阶段条、计时、双方倒塌读数、资源、行动面板、工具条、结算面板
+  BattleHUD.tsx     阶段、计时、双方倒塌读数、资源、回合操作、结算
+  UIOverlay.tsx     BuildControls 共用放置预设、姿态轮盘、操作模式与工具栏
   BattleArena.tsx   地面区域 + 每格细线标记
 scripts/
   battle-self-test.mjs     引擎自测（node，无需浏览器）

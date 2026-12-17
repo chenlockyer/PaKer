@@ -107,6 +107,13 @@ const drive = async (browser) => {
 
   // 1. The neutral band refuses placements and says why.
   assert.equal(await clock(), '∞');
+  assert.equal(await page.locator('.preset-drawer .preset-diagram').count() > 0, true);
+  assert.equal(await page.locator('.tool-dock button').count(), 5);
+  assert.ok(await page.locator('[data-tutorial-target="tool:PUSH"]').isDisabled());
+  await page.locator('.placement-mode button').last().click();
+  await page.locator('.precision-panel').waitFor();
+  await page.locator('.placement-mode button').first().click();
+  await page.locator('.preset-scroll').waitFor();
   await page.getByRole('button', { name: '全局' }).click();
   await page.waitForTimeout(1000);
   await clickAt(0.5, 0.5);
@@ -163,6 +170,8 @@ const drive = async (browser) => {
   assert.match(await page.locator('.battle-role-row .is-active').innerText(), /装填弹药/);
   await clickAt(0.69, 0.6);
   await page.locator('.phase-fire').first().waitFor();
+  assert.equal(await page.locator('.launch-preset-selector button').count(), 3);
+  assert.ok(await page.locator('[data-tutorial-target="tool:PLACE"]').isDisabled());
   await page.waitForTimeout(1400);
   await page.screenshot({ path: path.join(SHOTS, 'battle-aim.png') });
   await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.645);

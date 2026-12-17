@@ -261,8 +261,7 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
   onRestartTutorial,
 }) => {
   const t = translations[lang];
-  const { formatBinding, profile } = useInput();
-  const [presetOpen, setPresetOpen] = useState(true);
+  const { formatBinding } = useInput();
   const [tutorialTargetRect, setTutorialTargetRect] = useState<DOMRect | null>(null);
   const [showControlCoach, setShowControlCoach] = useState(
     () => localStorage.getItem('hoc_control_coach_seen_v1') !== '1',
@@ -272,14 +271,6 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
     window.addEventListener('reset-control-coach', resetCoach);
     return () => window.removeEventListener('reset-control-coach', resetCoach);
   }, []);
-  useEffect(() => {
-    if (tutorialCue?.target.type === 'preset') {
-      setPresetOpen(true);
-      setInteractionMode(InteractionMode.QUICK);
-    } else if (tutorialCue?.target.type === 'control' && tutorialCue.target.control === 'height-lock') {
-      setPresetOpen(true);
-    }
-  }, [setInteractionMode, tutorialCue]);
   const tutorialTargetKey = useMemo(() => {
     if (!tutorialCue) return null;
     const target = tutorialCue.target;
@@ -309,98 +300,13 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
       window.removeEventListener('resize', update);
     };
   }, [tutorialTargetKey]);
-  const labels = lang === 'zh'
-    ? {
-        project: '纸牌建筑师',
-        challenge: '挑战',
-        free: '自由搭建',
-        quick: '快捷放置',
-        precision: '精确放置',
-        presetTitle: '放置预设',
-        collapse: '收起',
-        expand: '展开预设',
-        flat: '平放',
-        upright: '竖直',
-        tilt: '倾斜 10°',
-        custom: '自定义',
-        place: '放置',
-        push: '推拨',
-        remove: '删除',
-        launch: '弹射',
-        physics: '物理',
-        frozen: '已锁定',
-        active: '运行中',
-        settings: '设置',
-        menu: '主菜单',
-        clear: '清空',
-        cards: '牌数',
-        holdHeight: `按住 ${formatBinding('card.lockHeight')} 锁定高度`,
-        precisionHint: `${formatBinding('precision.translate')} 移动 · ${formatBinding('precision.rotate')} 旋转 · ${formatBinding('action.confirm')} 放置`,
-        controls: '当前操作',
-        camera: '右键旋转镜头 · 中键平移 · 滚轮缩放',
-        blueprint: '蓝图',
-        blueprintGuide: '蓝图搭建',
-      }
-    : {
-        project: 'CARD ARCHITECT',
-        challenge: 'Challenge',
-        free: 'Free build',
-        quick: 'Quick',
-        precision: 'Precision',
-        presetTitle: 'PLACEMENT PRESETS',
-        collapse: 'Collapse',
-        expand: 'Open presets',
-        flat: 'Flat',
-        upright: 'Upright',
-        tilt: 'Tilt 10°',
-        custom: 'Custom',
-        place: 'Place',
-        push: 'Push',
-        remove: 'Delete',
-        launch: 'Launch',
-        physics: 'Physics',
-        frozen: 'Locked',
-        active: 'Active',
-        settings: 'Settings',
-        menu: 'Menu',
-        clear: 'Clear',
-        cards: 'Cards',
-        holdHeight: `Hold ${formatBinding('card.lockHeight')} to lock height`,
-        precisionHint: `${formatBinding('precision.translate')} translate · ${formatBinding('precision.rotate')} rotate · ${formatBinding('action.confirm')} place`,
-        controls: 'CURRENT CONTROLS',
-        camera: 'Right drag orbit · Middle drag pan · Wheel zoom',
-        blueprint: 'Blueprint',
-        blueprintGuide: 'BLUEPRINT BUILD',
-      };
-
-  const groupedPresets = useMemo(() => {
-    const groups: Record<PresetGroup, RotationPreset[]> = { flat: [], upright: [], tilt: [], custom: [] };
-    presets.forEach(preset => groups[getPresetGroup(preset)].push(preset));
-    return groups;
-  }, [presets]);
+  const labels = useControlLabels(lang);
   const blueprintSteps = blueprintGuide
     ? [...blueprintGuide.blueprint.steps].sort((left, right) => left.order - right.order)
     : [];
   const activeBlueprintStep = blueprintGuide
     ? blueprintSteps[blueprintGuide.currentStepIndex]
     : null;
-
-  const cycleLaunchPreset = (direction: -1 | 1) => {
-    const currentIndex = LAUNCH_PRESET_ORDER.indexOf(launchPreset);
-    const nextIndex = (currentIndex + direction + LAUNCH_PRESET_ORDER.length)
-      % LAUNCH_PRESET_ORDER.length;
-    setLaunchPreset(LAUNCH_PRESET_ORDER[nextIndex]);
-  };
-  useInputAction('launch.presetPrevious', event => {
-    if (event.phase === 'down' && pointerMode === PointerMode.LAUNCH && interactionEnabled) {
-      cycleLaunchPreset(-1);
-    }
-  });
-  useInputAction('launch.presetNext', event => {
-    if (event.phase === 'down' && pointerMode === PointerMode.LAUNCH && interactionEnabled) {
-      cycleLaunchPreset(1);
-    }
-  });
 
   const uiScale = Number.parseFloat(
     getComputedStyle(document.documentElement).getPropertyValue('--ui-scale'),
@@ -569,80 +475,9 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
         </section>
       )}
 
-      {pointerMode !== PointerMode.DELETE && pointerMode !== PointerMode.LAUNCH && (
-        <aside className={`preset-drawer ${presetOpen ? '' : 'is-collapsed'}`}>
-          <div className="panel-heading">
-            <div>
-              <span className="panel-kicker">{labels.presetTitle}</span>
-              <strong>{t[presets.find(p => p.id === currentPresetId)?.name as keyof typeof t] || presets.find(p => p.id === currentPresetId)?.name}</strong>
-            </div>
-            <button
-              className="panel-toggle"
-              onClick={() => setPresetOpen(value => !value)}
-              aria-label={presetOpen ? labels.collapse : labels.expand}
-            >
-              {presetOpen ? '−' : '+'}
-            </button>
-          </div>
-
-          {presetOpen && interactionMode === InteractionMode.QUICK && (
-            <div className="preset-scroll">
-              {(Object.keys(groupedPresets) as PresetGroup[]).map(group => groupedPresets[group].length > 0 && (
-                <section className="preset-group" key={group}>
-                  <h3>{labels[group]}</h3>
-                  <div className="preset-grid">
-                    {groupedPresets[group].map(preset => (
-                      <button
-                        key={preset.id}
-                        className={`preset-item ${currentPresetId === preset.id ? 'is-selected' : ''} ${tutorialCue?.kind === 'preset' && tutorialCue.presetId === preset.id ? 'is-tutorial-target' : ''}`}
-                        data-tutorial-target={`preset:${preset.id}`}
-                        onClick={() => setPresetId(preset.id)}
-                        disabled={!interactionEnabled}
-                        title={t[preset.name as keyof typeof t] || preset.name}
-                      >
-                        <PresetDiagram preset={preset} />
-                        <span className="preset-name">{t[preset.name as keyof typeof t] || preset.name}</span>
-                        {profile === 'legacy' && preset.shortcut && <kbd>{preset.shortcut}</kbd>}
-                        {tutorialCue?.kind === 'preset' && tutorialCue.presetId === preset.id && (
-                          <i className="tutorial-preset-arrow" aria-hidden="true">←</i>
-                        )}
-                      </button>
-                    ))}
-                  </div>
-                </section>
-              ))}
-            </div>
-          )}
-
-          {presetOpen && interactionMode === InteractionMode.PRECISION && (
-            <div className="precision-panel">
-              <PresetDiagram preset={presets.find(preset => preset.id === currentPresetId) ?? presets[0]} />
-              <strong>{labels.precision}</strong>
-              <p>{labels.precisionHint}</p>
-              <button
-                className="primary-button"
-                onClick={() => window.dispatchEvent(new CustomEvent('trigger-precision-place'))}
-              >
-                {t.placeCard}
-              </button>
-            </div>
-          )}
-
-          {presetOpen && <div className="height-hint" data-tutorial-target="control:height-lock"><kbd>{formatBinding('card.lockHeight')}</kbd><span>{labels.holdHeight}</span></div>}
-        </aside>
-      )}
-
-      <PresetWheel
-        presets={presets}
-        currentPresetId={currentPresetId}
-        setPresetId={setPresetId}
-        interactionEnabled={
-          interactionEnabled &&
-          interactionMode === InteractionMode.QUICK &&
-          pointerMode === PointerMode.PLACE
-        }
-        lang={lang}
-      />
+      <BuildControls {...{presets, currentPresetId, setPresetId, interactionMode, setInteractionMode,
+        pointerMode, setPointerMode, launchPreset, setLaunchPreset, isFreezeMode, setIsFreezeMode,
+        interactionEnabled, lang, tutorialCue, gameMode, onUndo, onRedo}} />
 
       {gameMode === GameMode.CHALLENGE && (
         <ChallengeHUD
@@ -806,122 +641,6 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
         </aside>
       )}
 
-      <div className="placement-mode">
-        <button
-          className={interactionMode === InteractionMode.QUICK ? 'is-active' : ''}
-          onClick={() => setInteractionMode(InteractionMode.QUICK)}
-          disabled={!interactionEnabled}
-        >{labels.quick}<kbd>{formatBinding('mode.togglePrecision')}</kbd></button>
-        <button
-          className={interactionMode === InteractionMode.PRECISION ? 'is-active' : ''}
-          onClick={() => setInteractionMode(InteractionMode.PRECISION)}
-          disabled={!interactionEnabled}
-        >{labels.precision}</button>
-      </div>
-
-      {pointerMode === PointerMode.LAUNCH && (
-        <div className={`launch-mode-callout ${isFreezeMode ? 'is-blocked' : ''}`}>
-          <div className="launch-mode-heading">
-            <strong>{lang === 'zh' ? '弹射模式' : 'LAUNCH MODE'}</strong>
-            <span>
-              <kbd>{formatBinding('launch.presetPrevious')}</kbd>
-              <kbd>{formatBinding('launch.presetNext')}</kbd>
-            </span>
-          </div>
-          <div className="launch-preset-selector" role="radiogroup" aria-label={lang === 'zh' ? '弹射方式' : 'Launch preset'}>
-            {LAUNCH_PRESET_ORDER.map(preset => {
-              const title = ({
-                'short-edge': lang === 'zh' ? '短边弹射' : 'Short edge',
-                'long-edge-quarter': lang === 'zh' ? '长边四分点' : 'Long edge quarter',
-                'card-back-half': lang === 'zh' ? '卡背半区' : 'Card back half',
-              } as const)[preset];
-              return (
-                <button
-                  key={preset}
-                  type="button"
-                  role="radio"
-                  aria-checked={launchPreset === preset}
-                  aria-label={title}
-                  title={title}
-                  className={launchPreset === preset ? 'is-active' : ''}
-                  onClick={() => setLaunchPreset(preset)}
-                  disabled={!interactionEnabled}
-                >
-                  <LaunchPresetIcon preset={preset} />
-                </button>
-              );
-            })}
-          </div>
-          <span className="launch-mode-hint">
-            {isFreezeMode
-              ? (lang === 'zh' ? '物理已锁定，请先开启物理' : 'Physics is locked. Enable physics first.')
-              : (lang === 'zh'
-                  ? '按住卡牌蓄力，松开发射'
-                  : 'Hold to charge, release to launch')}
-          </span>
-        </div>
-      )}
-
-      <div className="tool-dock">
-        <button data-tutorial-target="tool:PLACE" className={pointerMode === PointerMode.PLACE ? 'is-active' : ''} onClick={() => setPointerMode(PointerMode.PLACE)} disabled={!interactionEnabled}>
-          <span className="tool-symbol">+</span><strong>{labels.place}</strong><kbd>{formatBinding('tool.place')}</kbd>
-        </button>
-        <button data-tutorial-target="tool:PUSH" className={pointerMode === PointerMode.PUSH ? 'is-active' : ''} onClick={() => setPointerMode(PointerMode.PUSH)} disabled={!interactionEnabled}>
-          <span className="tool-symbol push-symbol">↝</span><strong>{labels.push}</strong><kbd>{formatBinding('tool.push')}</kbd>
-        </button>
-        <button data-tutorial-target="tool:DELETE" className={pointerMode === PointerMode.DELETE ? 'is-danger' : ''} onClick={() => setPointerMode(PointerMode.DELETE)} disabled={!interactionEnabled}>
-          <span className="tool-symbol">×</span><strong>{labels.remove}</strong><kbd>{formatBinding('tool.delete')}</kbd>
-        </button>
-        <button
-          data-tutorial-target="tool:LAUNCH"
-          className={pointerMode === PointerMode.LAUNCH ? 'is-launch' : ''}
-          onClick={() => setPointerMode(PointerMode.LAUNCH)}
-          disabled={!interactionEnabled || gameMode !== GameMode.FREE}
-          title={gameMode !== GameMode.FREE
-            ? (lang === 'zh' ? '当前仅自由搭建可用' : 'Currently available in free build only')
-            : undefined}
-        >
-          <span className="tool-symbol launch-symbol">➤</span>
-          <strong>{labels.launch}</strong>
-          <kbd>{formatBinding('tool.launch')}</kbd>
-        </button>
-        <span className="dock-divider" />
-        <button data-tutorial-target="control:physics" className={isFreezeMode ? 'is-locked' : ''} onClick={() => setIsFreezeMode(!isFreezeMode)} disabled={!interactionEnabled}>
-          <span className="physics-indicator" />
-          <strong>{labels.physics}</strong>
-          <small>{isFreezeMode ? labels.frozen : labels.active}</small>
-          <kbd>{formatBinding('physics.toggle')}</kbd>
-        </button>
-      </div>
-
-      <div className="context-controls" aria-label={labels.controls}>
-        <span>{labels.camera}</span>
-        {pointerMode === PointerMode.LAUNCH ? (
-          <>
-            <kbd>{formatBinding('tool.launch')}</kbd><span>{lang === 'zh' ? '弹射工具' : 'Launch tool'}</span>
-            <kbd>{formatBinding('launch.presetPrevious')} / {formatBinding('launch.presetNext')}</kbd>
-            <span>{lang === 'zh' ? '切换方式' : 'Switch preset'}</span>
-          </>
-        ) : pointerMode === PointerMode.PLACE && interactionMode === InteractionMode.QUICK ? (
-          <>
-            <kbd>{formatBinding('preset.radial')}</kbd><span>{lang === 'zh' ? '姿态轮盘' : 'Preset wheel'}</span>
-            <kbd>W S A D Q E</kbd><span>{lang === 'zh' ? '调整姿态' : 'Adjust pose'}</span>
-            <kbd>{formatBinding('card.lockHeight')}</kbd><span>{lang === 'zh' ? '锁定高度' : 'Lock height'}</span>
-            <kbd>{formatBinding('card.snap')}</kbd><span>{lang === 'zh' ? '按住吸附' : 'Hold to snap'}</span>
-          </>
-        ) : interactionMode === InteractionMode.PRECISION ? (
-          <>
-            <kbd>{formatBinding('precision.translate')}</kbd><span>{lang === 'zh' ? '移动轴' : 'Translate'}</span>
-            <kbd>{formatBinding('precision.rotate')}</kbd><span>{lang === 'zh' ? '旋转轴' : 'Rotate'}</span>
-            <kbd>{formatBinding('action.confirm')}</kbd><span>{lang === 'zh' ? '确认' : 'Confirm'}</span>
-          </>
-        ) : (
-          <>
-            <kbd>{formatBinding('history.undo')}</kbd><button data-tutorial-target="control:undo" onClick={onUndo}>{lang === 'zh' ? '撤销' : 'Undo'}</button>
-            <kbd>{formatBinding('history.redo')}</kbd><button data-tutorial-target="control:redo" onClick={onRedo}>{lang === 'zh' ? '重做' : 'Redo'}</button>
-          </>
-        )}
-      </div>
     </div>
   );
 };
@@ -1024,3 +743,320 @@ const PresetWheel = ({
 };
 
 export default UIOverlay;
+
+function useControlLabels(lang: UIOverlayProps['lang']) {
+  const { formatBinding } = useInput();
+  const labels = lang === 'zh'
+    ? {
+        project: '纸牌建筑师',
+        challenge: '挑战',
+        free: '自由搭建',
+        quick: '快捷放置',
+        precision: '精确放置',
+        presetTitle: '放置预设',
+        collapse: '收起',
+        expand: '展开预设',
+        flat: '平放',
+        upright: '竖直',
+        tilt: '倾斜 10°',
+        custom: '自定义',
+        place: '放置',
+        push: '推拨',
+        remove: '删除',
+        launch: '弹射',
+        physics: '物理',
+        frozen: '已锁定',
+        active: '运行中',
+        settings: '设置',
+        menu: '主菜单',
+        clear: '清空',
+        cards: '牌数',
+        holdHeight: `按住 ${formatBinding('card.lockHeight')} 锁定高度`,
+        precisionHint: `${formatBinding('precision.translate')} 移动 · ${formatBinding('precision.rotate')} 旋转 · ${formatBinding('action.confirm')} 放置`,
+        controls: '当前操作',
+        camera: '右键旋转镜头 · 中键平移 · 滚轮缩放',
+        blueprint: '蓝图',
+        blueprintGuide: '蓝图搭建',
+      }
+    : {
+        project: 'CARD ARCHITECT',
+        challenge: 'Challenge',
+        free: 'Free build',
+        quick: 'Quick',
+        precision: 'Precision',
+        presetTitle: 'PLACEMENT PRESETS',
+        collapse: 'Collapse',
+        expand: 'Open presets',
+        flat: 'Flat',
+        upright: 'Upright',
+        tilt: 'Tilt 10°',
+        custom: 'Custom',
+        place: 'Place',
+        push: 'Push',
+        remove: 'Delete',
+        launch: 'Launch',
+        physics: 'Physics',
+        frozen: 'Locked',
+        active: 'Active',
+        settings: 'Settings',
+        menu: 'Menu',
+        clear: 'Clear',
+        cards: 'Cards',
+        holdHeight: `Hold ${formatBinding('card.lockHeight')} to lock height`,
+        precisionHint: `${formatBinding('precision.translate')} translate · ${formatBinding('precision.rotate')} rotate · ${formatBinding('action.confirm')} place`,
+        controls: 'CURRENT CONTROLS',
+        camera: 'Right drag orbit · Middle drag pan · Wheel zoom',
+        blueprint: 'Blueprint',
+        blueprintGuide: 'BLUEPRINT BUILD',
+      };
+
+  return labels;
+}
+
+type BuildControlsProps = Pick<UIOverlayProps,
+  'presets' | 'currentPresetId' | 'setPresetId' | 'interactionMode' | 'setInteractionMode' |
+  'pointerMode' | 'setPointerMode' | 'launchPreset' | 'setLaunchPreset' | 'isFreezeMode' |
+  'setIsFreezeMode' | 'interactionEnabled' | 'lang' | 'onUndo' | 'onRedo'
+> & {
+  tutorialCue?: UIOverlayProps['tutorialCue'];
+  gameMode?: GameMode;
+  battlePhase?: 'build' | 'engineer' | 'fire';
+};
+
+export function BuildControls({
+  presets, currentPresetId, setPresetId, interactionMode, setInteractionMode,
+  pointerMode, setPointerMode, launchPreset, setLaunchPreset, isFreezeMode, setIsFreezeMode,
+  interactionEnabled, lang, tutorialCue, gameMode, onUndo, onRedo, battlePhase,
+}: BuildControlsProps) {
+  const firing = battlePhase === 'fire';
+  const building = battlePhase === 'build';
+  const t = translations[lang];
+  const labels = useControlLabels(lang);
+  const { formatBinding, profile } = useInput();
+  const [presetOpen, setPresetOpen] = useState(true);
+  useEffect(() => {
+    if (tutorialCue?.target.type === 'preset') {
+      setPresetOpen(true);
+      setInteractionMode(InteractionMode.QUICK);
+    } else if (tutorialCue?.target.type === 'control' && tutorialCue.target.control === 'height-lock') {
+      setPresetOpen(true);
+    }
+  }, [setInteractionMode, tutorialCue]);
+  const groupedPresets = useMemo(() => {
+    const groups: Record<PresetGroup, RotationPreset[]> = { flat: [], upright: [], tilt: [], custom: [] };
+    presets.forEach(preset => groups[getPresetGroup(preset)].push(preset));
+    return groups;
+  }, [presets]);
+  const cycleLaunchPreset = (direction: -1 | 1) => {
+    const currentIndex = LAUNCH_PRESET_ORDER.indexOf(launchPreset);
+    const nextIndex = (currentIndex + direction + LAUNCH_PRESET_ORDER.length)
+      % LAUNCH_PRESET_ORDER.length;
+    setLaunchPreset(LAUNCH_PRESET_ORDER[nextIndex]);
+  };
+  useInputAction('launch.presetPrevious', event => {
+    if (event.phase === 'down' && pointerMode === PointerMode.LAUNCH && interactionEnabled) {
+      cycleLaunchPreset(-1);
+    }
+  });
+  useInputAction('launch.presetNext', event => {
+    if (event.phase === 'down' && pointerMode === PointerMode.LAUNCH && interactionEnabled) {
+      cycleLaunchPreset(1);
+    }
+  });
+
+  return (
+    <>
+      {pointerMode !== PointerMode.DELETE && pointerMode !== PointerMode.LAUNCH && (
+        <aside className={`preset-drawer ${presetOpen ? '' : 'is-collapsed'}`}>
+          <div className="panel-heading">
+            <div>
+              <span className="panel-kicker">{labels.presetTitle}</span>
+              <strong>{t[presets.find(p => p.id === currentPresetId)?.name as keyof typeof t] || presets.find(p => p.id === currentPresetId)?.name}</strong>
+            </div>
+            <button
+              className="panel-toggle"
+              onClick={() => setPresetOpen(value => !value)}
+              aria-label={presetOpen ? labels.collapse : labels.expand}
+            >
+              {presetOpen ? '−' : '+'}
+            </button>
+          </div>
+
+          {presetOpen && interactionMode === InteractionMode.QUICK && (
+            <div className="preset-scroll">
+              {(Object.keys(groupedPresets) as PresetGroup[]).map(group => groupedPresets[group].length > 0 && (
+                <section className="preset-group" key={group}>
+                  <h3>{labels[group]}</h3>
+                  <div className="preset-grid">
+                    {groupedPresets[group].map(preset => (
+                      <button
+                        key={preset.id}
+                        className={`preset-item ${currentPresetId === preset.id ? 'is-selected' : ''} ${tutorialCue?.kind === 'preset' && tutorialCue.presetId === preset.id ? 'is-tutorial-target' : ''}`}
+                        data-tutorial-target={`preset:${preset.id}`}
+                        onClick={() => setPresetId(preset.id)}
+                        disabled={!interactionEnabled}
+                        title={t[preset.name as keyof typeof t] || preset.name}
+                      >
+                        <PresetDiagram preset={preset} />
+                        <span className="preset-name">{t[preset.name as keyof typeof t] || preset.name}</span>
+                        {profile === 'legacy' && preset.shortcut && <kbd>{preset.shortcut}</kbd>}
+                        {tutorialCue?.kind === 'preset' && tutorialCue.presetId === preset.id && (
+                          <i className="tutorial-preset-arrow" aria-hidden="true">←</i>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              ))}
+            </div>
+          )}
+
+          {presetOpen && interactionMode === InteractionMode.PRECISION && (
+            <div className="precision-panel">
+              <PresetDiagram preset={presets.find(preset => preset.id === currentPresetId) ?? presets[0]} />
+              <strong>{labels.precision}</strong>
+              <p>{labels.precisionHint}</p>
+              <button
+                className="primary-button"
+                onClick={() => window.dispatchEvent(new CustomEvent('trigger-precision-place'))}
+              >
+                {t.placeCard}
+              </button>
+            </div>
+          )}
+
+          {presetOpen && <div className="height-hint" data-tutorial-target="control:height-lock"><kbd>{formatBinding('card.lockHeight')}</kbd><span>{labels.holdHeight}</span></div>}
+        </aside>
+      )}
+
+      <PresetWheel
+        presets={presets}
+        currentPresetId={currentPresetId}
+        setPresetId={setPresetId}
+        interactionEnabled={
+          interactionEnabled &&
+          interactionMode === InteractionMode.QUICK &&
+          pointerMode === PointerMode.PLACE
+        }
+        lang={lang}
+      />
+
+            {!firing && <div className="placement-mode">
+        <button
+          className={interactionMode === InteractionMode.QUICK ? 'is-active' : ''}
+          onClick={() => setInteractionMode(InteractionMode.QUICK)}
+          disabled={!interactionEnabled}
+        >{labels.quick}<kbd>{formatBinding('mode.togglePrecision')}</kbd></button>
+        <button
+          className={interactionMode === InteractionMode.PRECISION ? 'is-active' : ''}
+          onClick={() => setInteractionMode(InteractionMode.PRECISION)}
+          disabled={!interactionEnabled}
+        >{labels.precision}</button>
+      </div>}
+
+      {pointerMode === PointerMode.LAUNCH && (
+        <div className={`launch-mode-callout ${isFreezeMode ? 'is-blocked' : ''}`}>
+          <div className="launch-mode-heading">
+            <strong>{lang === 'zh' ? '弹射模式' : 'LAUNCH MODE'}</strong>
+            <span>
+              <kbd>{formatBinding('launch.presetPrevious')}</kbd>
+              <kbd>{formatBinding('launch.presetNext')}</kbd>
+            </span>
+          </div>
+          <div className="launch-preset-selector" role="radiogroup" aria-label={lang === 'zh' ? '弹射方式' : 'Launch preset'}>
+            {LAUNCH_PRESET_ORDER.map(preset => {
+              const title = ({
+                'short-edge': lang === 'zh' ? '短边弹射' : 'Short edge',
+                'long-edge-quarter': lang === 'zh' ? '长边四分点' : 'Long edge quarter',
+                'card-back-half': lang === 'zh' ? '卡背半区' : 'Card back half',
+              } as const)[preset];
+              return (
+                <button
+                  key={preset}
+                  type="button"
+                  role="radio"
+                  aria-checked={launchPreset === preset}
+                  aria-label={title}
+                  title={title}
+                  className={launchPreset === preset ? 'is-active' : ''}
+                  onClick={() => setLaunchPreset(preset)}
+                  disabled={!interactionEnabled}
+                >
+                  <LaunchPresetIcon preset={preset} />
+                </button>
+              );
+            })}
+          </div>
+          <span className="launch-mode-hint">
+            {isFreezeMode
+              ? (lang === 'zh' ? '物理已锁定，请先开启物理' : 'Physics is locked. Enable physics first.')
+              : (lang === 'zh'
+                  ? '按住卡牌蓄力，松开发射'
+                  : 'Hold to charge, release to launch')}
+          </span>
+        </div>
+      )}
+
+      <div className="tool-dock">
+        <button data-tutorial-target="tool:PLACE" className={pointerMode === PointerMode.PLACE ? 'is-active' : ''} onClick={() => setPointerMode(PointerMode.PLACE)} disabled={!interactionEnabled || firing}>
+          <span className="tool-symbol">+</span><strong>{labels.place}</strong><kbd>{formatBinding('tool.place')}</kbd>
+        </button>
+        <button data-tutorial-target="tool:PUSH" className={pointerMode === PointerMode.PUSH ? 'is-active' : ''} onClick={() => setPointerMode(PointerMode.PUSH)} disabled={!interactionEnabled || !!battlePhase}>
+          <span className="tool-symbol push-symbol">↝</span><strong>{labels.push}</strong><kbd>{formatBinding('tool.push')}</kbd>
+        </button>
+        <button data-tutorial-target="tool:DELETE" className={pointerMode === PointerMode.DELETE ? 'is-danger' : ''} onClick={() => setPointerMode(PointerMode.DELETE)} disabled={!interactionEnabled || !!battlePhase && !building}>
+          <span className="tool-symbol">×</span><strong>{labels.remove}</strong><kbd>{formatBinding('tool.delete')}</kbd>
+        </button>
+        <button
+          data-tutorial-target="tool:LAUNCH"
+          className={pointerMode === PointerMode.LAUNCH ? 'is-launch' : ''}
+          onClick={() => setPointerMode(PointerMode.LAUNCH)}
+          disabled={!interactionEnabled || (battlePhase ? !firing : gameMode !== GameMode.FREE)}
+          title={!battlePhase && gameMode !== GameMode.FREE
+            ? (lang === 'zh' ? '当前仅自由搭建可用' : 'Currently available in free build only')
+            : undefined}
+        >
+          <span className="tool-symbol launch-symbol">➤</span>
+          <strong>{labels.launch}</strong>
+          <kbd>{formatBinding('tool.launch')}</kbd>
+        </button>
+        <span className="dock-divider" />
+        <button data-tutorial-target="control:physics" className={isFreezeMode ? 'is-locked' : ''} onClick={() => setIsFreezeMode(!isFreezeMode)} disabled={!interactionEnabled || !!battlePhase && !building}>
+          <span className="physics-indicator" />
+          <strong>{labels.physics}</strong>
+          <small>{isFreezeMode ? labels.frozen : labels.active}</small>
+          <kbd>{formatBinding('physics.toggle')}</kbd>
+        </button>
+      </div>
+
+      {!battlePhase && <div className="context-controls" aria-label={labels.controls}>
+        <span>{labels.camera}</span>
+        {pointerMode === PointerMode.LAUNCH ? (
+          <>
+            <kbd>{formatBinding('tool.launch')}</kbd><span>{lang === 'zh' ? '弹射工具' : 'Launch tool'}</span>
+            <kbd>{formatBinding('launch.presetPrevious')} / {formatBinding('launch.presetNext')}</kbd>
+            <span>{lang === 'zh' ? '切换方式' : 'Switch preset'}</span>
+          </>
+        ) : pointerMode === PointerMode.PLACE && interactionMode === InteractionMode.QUICK ? (
+          <>
+            <kbd>{formatBinding('preset.radial')}</kbd><span>{lang === 'zh' ? '姿态轮盘' : 'Preset wheel'}</span>
+            <kbd>W S A D Q E</kbd><span>{lang === 'zh' ? '调整姿态' : 'Adjust pose'}</span>
+            <kbd>{formatBinding('card.lockHeight')}</kbd><span>{lang === 'zh' ? '锁定高度' : 'Lock height'}</span>
+            <kbd>{formatBinding('card.snap')}</kbd><span>{lang === 'zh' ? '按住吸附' : 'Hold to snap'}</span>
+          </>
+        ) : interactionMode === InteractionMode.PRECISION ? (
+          <>
+            <kbd>{formatBinding('precision.translate')}</kbd><span>{lang === 'zh' ? '移动轴' : 'Translate'}</span>
+            <kbd>{formatBinding('precision.rotate')}</kbd><span>{lang === 'zh' ? '旋转轴' : 'Rotate'}</span>
+            <kbd>{formatBinding('action.confirm')}</kbd><span>{lang === 'zh' ? '确认' : 'Confirm'}</span>
+          </>
+        ) : (
+          <>
+            <kbd>{formatBinding('history.undo')}</kbd><button data-tutorial-target="control:undo" onClick={onUndo}>{lang === 'zh' ? '撤销' : 'Undo'}</button>
+            <kbd>{formatBinding('history.redo')}</kbd><button data-tutorial-target="control:redo" onClick={onRedo}>{lang === 'zh' ? '重做' : 'Redo'}</button>
+          </>
+        )}
+      </div>}
+    </>
+  );
+}

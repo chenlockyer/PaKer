@@ -7,6 +7,7 @@
 
 import React, { useMemo } from 'react';
 import {
+  InteractionMode,
   LaunchPreset,
   PointerMode,
   RotationPreset,
@@ -22,18 +23,13 @@ import {
 import { phaseDurationMs, totalTurns, turnIndexOf } from '../battle/engine';
 import type { BattleBudgetView, PlacementVerdict } from '../hooks/useBattleController';
 import type { PlacementRole } from '../battle/engine';
-import { translations } from '../utils/translations';
+import { BuildControls } from './UIOverlay';
+import { useInput } from '../input/InputContext';
 
 const SIDE_NAME: Record<BattleSide, Record<'zh' | 'en', string>> = {
   A: { zh: '蓝方', en: 'Blue' },
   B: { zh: '红方', en: 'Red' },
 };
-
-const LAUNCH_PRESETS: { id: LaunchPreset; zh: string; en: string }[] = [
-  { id: 'short-edge', zh: '直线 · 短边', en: 'Straight · short edge' },
-  { id: 'long-edge-quarter', zh: '斜抛 · 长边', en: 'Angled · long edge' },
-  { id: 'card-back-half', zh: '翻滚 · 卡背', en: 'Tumbling · card back' },
-];
 
 const PLACEMENT_REASON: Record<string, Record<'zh' | 'en', string>> = {
   'not-your-turn': { zh: '现在不是这一方的回合', en: 'Not this side’s turn' },
@@ -69,6 +65,10 @@ export interface BattleHUDProps {
   onExit: () => void;
   onUndo: () => void;
   canUndo: boolean;
+  canRedo: boolean;
+  onRedo: () => void;
+  interactionMode: InteractionMode;
+  setInteractionMode: (mode: InteractionMode) => void;
   onOpenBlueprint: () => void;
   onClearBlueprint: () => void;
   blueprintLabel: string | null;
@@ -104,58 +104,20 @@ const ShotSummary = ({ shot, lang }: { shot: BattleShotRecord; lang: 'zh' | 'en'
   </div>
 );
 
-const CollapseCard = ({
-  side,
-  state,
-  lang,
-}: {
-  side: BattleSide;
-  state: BattleState;
-  lang: 'zh' | 'en';
-}) => {
-  const collapse = state.sides[side].collapse;
-  const active = state.activeSide === side && state.phase !== 'finished';
-  const rate = Math.min(1, collapse.rate);
-  const danger = collapse.rate >= COLLAPSE_THRESHOLD * 0.7 && !collapse.broken;
-  const status = collapse.standing === 0
-    ? (lang === 'zh' ? '没有站牌' : 'No standing cards')
-    : collapse.broken
-      ? (lang === 'zh' ? '已倒塌' : 'Collapsed')
-      : danger ? (lang === 'zh' ? '快塌了' : 'Collapsing') : (lang === 'zh' ? '稳固' : 'Holding');
-  const tone = collapse.standing === 0
-    ? 'is-empty'
-    : collapse.broken ? 'is-lost' : danger ? 'is-danger' : 'is-safe';
+function TeamScore({side, state, lang}: Pick<BattleHUDProps, 'state' | 'lang'> & {side: BattleSide}) {
+  const { standing, fallen, rate } = state.sides[side].collapse;
+  const label = lang === 'zh' ? '倒塌率达到 50% 判负' : 'Lose at 50% collapse';
   return (
-    <section className={`battle-core ${active ? 'is-active' : ''} battle-core-${side.toLowerCase()}`}>
-      <header>
-        <span className={`battle-side-pip battle-side-${side.toLowerCase()}`} />
+    <section className={`battle-core team-${side} ${state.activeSide === side ? 'is-current' : ''}`} title={label}>
+      <div>
         <strong>{SIDE_NAME[side][lang]}</strong>
-        <em className={tone}>{status}</em>
-      </header>
-      <div className="battle-core-stats">
-        <div>
-          <span>{lang === 'zh' ? '站牌' : 'Standing'}</span>
-          <strong>{collapse.standing}</strong>
-        </div>
-        <div>
-          <span>{lang === 'zh' ? '已倒' : 'Fallen'}</span>
-          <strong>{collapse.fallen}</strong>
-        </div>
+        <small>{lang === 'zh' ? '站牌' : 'Standing'} {standing} · {lang === 'zh' ? '已倒' : 'Fallen'} {fallen}</small>
+        <b>{lang === 'zh' ? '倒塌' : 'Loss'} {Math.round(rate * 100)}%</b>
       </div>
-      <div className="battle-collapse-track">
-        <i
-          className={collapse.broken ? 'is-lost' : danger ? 'is-danger' : ''}
-          style={{ width: `${rate * 100}%` }}
-        />
-        <b style={{ left: `${COLLAPSE_THRESHOLD * 100}%` }} aria-hidden="true" />
-      </div>
-      <div className="battle-collapse-caption">
-        <span>{lang === 'zh' ? `倒塌率 ${Math.round(collapse.rate * 100)}%` : `Collapse ${Math.round(collapse.rate * 100)}%`}</span>
-        <span>{lang === 'zh' ? '判负线 50%' : 'Loses at 50%'}</span>
-      </div>
+      <div className="siege-gauge"><i style={{width: Math.min(100, rate / COLLAPSE_THRESHOLD * 100) + '%'}} /></div>
     </section>
   );
-};
+}
 
 const BattleHUD: React.FC<BattleHUDProps> = ({
   lang,
@@ -182,15 +144,14 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
   onRematch,
   onExit,
   onUndo,
-  canUndo,
+  canUndo, canRedo, onRedo, interactionMode, setInteractionMode,
   onOpenBlueprint,
   onClearBlueprint,
   blueprintLabel,
 }) => {
-  const t = translations[lang];
+  const { formatBinding } = useInput();
   const side = state.activeSide;
   const budget = budgets[side];
-  const collapse = state.sides[side].collapse;
   const duration = phaseDurationMs(state);
   const unlimited = !state.config.timed;
   const hasAmmo = state.cards.some(card => card.side === state.activeSide && card.role === 'ammo');
@@ -322,10 +283,6 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
             : state.phase === 'resolve' ? copy.resolveTitle
               : copy.finishedTitle;
 
-  const presetLabel = (preset: RotationPreset) => (
-    (translations[lang] as unknown as Record<string, string>)[preset.name] ?? preset.name
-  );
-
   const outcomeText = () => {
     if (!state.outcome) return '';
     const { winner, reason } = state.outcome;
@@ -363,62 +320,36 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
   }
 
   return (
-    <div className="battle-hud ui-scale-surface">
+    <div className={`game-ui battle-hud ui-scale-surface turn-${side}`}>
       <header className="battle-topbar">
-        <div className="battle-topbar-side">
-          <span className="panel-kicker">{copy.round} {state.round}/{state.config.rounds}</span>
-          <strong className={`battle-phase-name phase-${state.phase}`}>
-            {phaseTitle}
-            <i className={`battle-side-pip battle-side-${side.toLowerCase()}`} />
-            {state.phase !== 'finished' && state.phase !== 'settle' && (
-              <small>{SIDE_NAME[side][lang]}</small>
-            )}
-          </strong>
+        <div className="siege-round" title={arena.name[lang]}>
+          <span>{copy.round} <b>{state.round}</b> / {state.config.rounds}</span>
+          <small>{copy.turn} {turn} / {totalTurns(state)}</small>
         </div>
-        <div className={`battle-clock ${!unlimited && state.timeLeftMs <= 5000 && !finished ? 'is-urgent' : ''}`}>
-          <strong>{finished ? '—' : unlimited ? '∞' : formatSeconds(state.timeLeftMs)}</strong>
-          {!unlimited && <div className="battle-clock-track">
-            <i style={{ width: `${progress * 100}%` }} className={`phase-${state.phase}`} />
-          </div>}
-          <small>{copy.turn} {turn}/{totalTurns(state)}</small>
+        <div className="siege-score">
+          <TeamScore side="A" state={state} lang={lang} />
+          <div className="siege-phase">
+            <strong className={`battle-phase-name phase-${state.phase}`}>{SIDE_NAME[side][lang]} · {phaseTitle}</strong>
+            <span className={`battle-clock ${!unlimited && state.timeLeftMs <= 5000 ? 'is-urgent' : ''}`}>
+              <strong>{unlimited ? '∞' : formatSeconds(state.timeLeftMs)}</strong>
+            </span>
+            {!unlimited && <i style={{width: progress * 100 + '%'}} />}
+          </div>
+          <TeamScore side="B" state={state} lang={lang} />
         </div>
-        <div className="battle-topbar-side is-right">
-          <span className="panel-kicker">{arena.name[lang]}</span>
-          <strong className="battle-score">
-            {Math.round(state.sides.A.collapse.rate * 100)}%
-            <em>vs</em>
-            {Math.round(state.sides.B.collapse.rate * 100)}%
-          </strong>
-        </div>
+        <nav className="top-actions">
+          {isBuild && <button className="blueprint-action" onClick={onOpenBlueprint}>{copy.blueprint}</button>}
+          <button onClick={() => { if (window.confirm(copy.confirmResign)) onResign(); }}>{copy.resign}</button>
+        </nav>
       </header>
 
-      <aside className="battle-cores">
-        <span className="panel-kicker">{copy.collapseSummary}</span>
-        <CollapseCard side="A" state={state} lang={lang} />
-        <CollapseCard side="B" state={state} lang={lang} />
-        <div className="battle-camera">
-          <span>{copy.camera}</span>
-          <div>
-            <button onClick={() => onRequestCamera('global')}>{copy.global}</button>
-            <button onClick={() => onRequestCamera('mine')}>{copy.mine}</button>
-            <button onClick={() => onRequestCamera('theirs')}>{copy.theirs}</button>
-          </div>
-        </div>
-      </aside>
-
-      <aside className="battle-actions">
-        <div className="battle-actions-head">
-          <span className={`battle-side-pip battle-side-${side.toLowerCase()}`} />
-          <strong>{SIDE_NAME[side][lang]}</strong>
-          <span className="battle-actions-phase">{phaseTitle}</span>
-        </div>
-
+      {blueprintLabel && <button className="siege-guide" onClick={onClearBlueprint} title={copy.blueprintClear}>{blueprintLabel} ×</button>}
+      <aside className="siege-turn">
         <div className="battle-budget">
           <div><span>{copy.structure}</span><strong>{budget.structureLeft}/{state.config.structureCards}</strong></div>
           <div><span>{copy.reserve}</span><strong>{budget.reserveLeft}/{state.config.reserveCards}</strong></div>
           <div><span>{copy.ammo}</span><strong>{budget.ammoLeft}/{state.config.ammoCards}</strong></div>
         </div>
-
         {(isBuild || isEngineer) && (
           <div className="battle-role-row">
             <button
@@ -438,16 +369,12 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
           </div>
         )}
 
-        <p className="battle-hint">{actionHint()}</p>
 
-        {isBuild && !canFinishBuild && (
-          <p className="battle-warning">
-            {lang === 'zh'
-              ? `至少要有 ${MIN_STANDING_CARDS} 张立着的牌才能结束建造（现在 ${standingNow} 张）。`
-              : `Place at least ${MIN_STANDING_CARDS} cards on edge before finishing (${standingNow} now).`}
-          </p>
-        )}
-
+        <div className="siege-instruction" aria-live="polite">
+          {isBuild && !canFinishBuild
+            ? (lang === 'zh' ? `立起至少 ${MIN_STANDING_CARDS} 张牌 · 已立 ${standingNow} 张` : `Stand ${MIN_STANDING_CARDS} cards · ${standingNow} ready`)
+            : actionHint()}
+        </div>
         {pointerMode === PointerMode.PLACE && placementVerdict && !placementVerdict.ok && placementVerdict.reason && (
           <p className="battle-verdict">
             {PLACEMENT_REASON[placementVerdict.reason]?.[lang] ?? placementVerdict.reason}
@@ -462,117 +389,39 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
           </p>
         )}
 
-        <div className="battle-action-row">
+
+        <div className="siege-advance">
           {isBuild && (
-            <button className="primary-button" onClick={onSkip} disabled={!canFinishBuild}>
+            <button onClick={onSkip} disabled={!canFinishBuild}>
               {copy.finishBuild}
             </button>
           )}
-          {isEngineer && <button className="primary-button" onClick={onSkip}>{copy.skip}</button>}
-          {isFire && <button className="primary-button" onClick={onSkip}>{copy.skipFire}</button>}
-          <button onClick={onUndo} disabled={!canUndo}>{copy.undo}</button>
-          <button
-            className="danger-button"
-            onClick={() => { if (window.confirm(copy.confirmResign)) onResign(); }}
-          >
-            {copy.resign}
-          </button>
+          {isEngineer && <button onClick={onSkip}>{copy.skip}</button>}
+          {isFire && <button onClick={onSkip}>{copy.skipFire}</button>}
         </div>
-
-        {state.lastShot ? (
-          <>
-            <span className="panel-kicker battle-last-shot-kicker">{copy.lastShot}</span>
-            <ShotSummary shot={state.lastShot} lang={lang} />
-          </>
-        ) : (
-          <p className="battle-empty">{copy.noShot}</p>
-        )}
+        {state.lastShot && <details><summary>{copy.lastShot} · {state.lastShot.knockedCards} {lang === 'zh' ? '张击倒' : 'down'}</summary>
+          <ShotSummary shot={state.lastShot} lang={lang} />
+        </details>}
       </aside>
-
-      {(isBuild || isEngineer || isFire) && <div className="battle-toolbar">
-        <div className="battle-toolbar-row">
-          <div className="battle-toolbar-group">
-            <span>{copy.tools}</span>
-            <button
-              className={pointerMode === PointerMode.PLACE ? 'is-active' : ''}
-              disabled={isFire}
-              onClick={() => setPointerMode(PointerMode.PLACE)}
-            >
-              {t.place}
-            </button>
-            <button
-              className={pointerMode === PointerMode.DELETE ? 'is-active' : ''}
-              disabled={!isBuild}
-              onClick={() => setPointerMode(PointerMode.DELETE)}
-            >
-              {t.delete}
-            </button>
-            <button
-              className={pointerMode === PointerMode.LAUNCH ? 'is-active' : ''}
-              disabled={!isFire}
-              onClick={() => setPointerMode(PointerMode.LAUNCH)}
-            >
-              {copy.launchMode}
-            </button>
-            <button disabled={!isBuild} className={isFreezeMode ? 'is-active' : ''} onClick={onToggleFreeze}>
-              {isFreezeMode ? copy.freezeOn : copy.freezeOff}
-            </button>
-            {isBuild && (
-              <button className={blueprintLabel ? 'is-active' : ''} onClick={onOpenBlueprint}>
-                {copy.blueprint}
-              </button>
-            )}
-            {blueprintLabel && (
-              <button className="battle-blueprint-chip" onClick={onClearBlueprint} title={copy.blueprintClear}>
-                {copy.blueprintActive}：{blueprintLabel} ×
-              </button>
-            )}
-          </div>
-        </div>
-        <div className="battle-toolbar-row">
-          {!isFire && <div className="battle-toolbar-presets">
-            {presets.map(preset => (
-              <button
-                key={preset.id}
-                className={`battle-preset ${preset.id === currentPresetId ? 'is-active' : ''}`}
-                title={`${presetLabel(preset)}${preset.shortcut ? ` (${preset.shortcut})` : ''}`}
-                onClick={() => setPresetId(preset.id)}
-              >
-                <i aria-hidden="true">{preset.icon}</i>
-                <span>{presetLabel(preset)}</span>
-              </button>
-            ))}
-          </div>}
-          {isFire && <div className="battle-toolbar-group battle-toolbar-launch">
-            <span>{copy.launchMode}</span>
-            <button disabled={!hasAmmo} onClick={() => onRequestCamera('fire')}>{lang === 'zh' ? '发射视角' : 'Aim camera'}</button>
-            {LAUNCH_PRESETS.map(option => (
-              <button
-                key={option.id}
-                className={launchPreset === option.id ? 'is-active' : ''}
-                onClick={() => setLaunchPreset(option.id)}
-              >
-                {option[lang]}
-              </button>
-            ))}
-          </div>}
-        </div>
-      </div>}
-
-      {(state.phase === 'settle' || (state.phase === 'inspect' && (duration - state.timeLeftMs) < 2200)) && !finished && (
-        <div className="battle-banner">
-          <span className={`battle-side-pip battle-side-${side.toLowerCase()}`} />
-          <strong>
-            {state.phase === 'settle'
-              ? (lang === 'zh' ? '检查结构稳定性' : 'Checking structure stability')
-              : `${SIDE_NAME[side][lang]}${lang === 'zh' ? ' 回合开始' : ' turn begins'}`}
-          </strong>
-          <small>
-            {state.phase === 'settle'
-              ? (lang === 'zh' ? '建造结束，倒掉一半站牌就判负' : 'Building is over — half your standing cards falling loses')
-              : `${copy.round} ${state.round}/${state.config.rounds}`}
-          </small>
-        </div>
+      <nav className="context-controls siege-camera" aria-label={copy.camera}>
+        {isBuild && <>
+          <button disabled={!canUndo} onClick={onUndo} title={formatBinding('history.undo')}>{copy.undo}</button>
+          <button disabled={!canRedo} onClick={onRedo} title={formatBinding('history.redo')}>{lang === 'zh' ? '重做' : 'Redo'}</button>
+        </>}
+        <span>{copy.camera}</span>
+        <button onClick={() => onRequestCamera('global')}>{copy.global}</button>
+        <button onClick={() => onRequestCamera('mine')}>{copy.mine}</button>
+        <button onClick={() => onRequestCamera('theirs')}>{copy.theirs}</button>
+        {isFire && <button disabled={!hasAmmo} onClick={() => onRequestCamera('fire')}>{lang === 'zh' ? '发射视角' : 'Aim camera'}</button>}
+      </nav>
+      {(state.phase === 'build' || state.phase === 'engineer' || state.phase === 'fire') && (
+        <BuildControls
+          {...{presets, currentPresetId, setPresetId, interactionMode, setInteractionMode,
+            pointerMode, setPointerMode, launchPreset, setLaunchPreset, isFreezeMode, lang, onUndo, onRedo}}
+          battlePhase={state.phase}
+          interactionEnabled
+          setIsFreezeMode={onToggleFreeze}
+        />
       )}
 
       {finished && (
