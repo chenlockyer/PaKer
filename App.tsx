@@ -1,6 +1,6 @@
 
 /// <reference lib="dom" />
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useCallback, useEffect, useRef } from 'react';
 import GameScene from './components/GameScene';
 import UIOverlay from './components/UIOverlay';
 import MainMenu from './components/MainMenu';
@@ -478,10 +478,14 @@ const App: React.FC = () => {
   // In a battle the blueprint library also offers the official tutorial
   // structures and every campaign reference build, so a first match does not
   // need hand-built blueprints to start from.
+  const personalBlueprints = useMemo(() => [
+    ...blueprints.filter(item => item.category === 'battle'),
+    ...blueprints.filter(item => item.category !== 'battle'),
+  ], [blueprints]);
   const battleBlueprints = [
+    ...personalBlueprints,
     ...OFFICIAL_TUTORIAL_BLUEPRINTS,
     ...OFFICIAL_LEVELS.map(level => level.embeddedBlueprint),
-    ...blueprints,
   ];
   const campaignLevels = flattenCampaign(activeCampaign);
   const currentPreset = presets.find(p => p.id === currentPresetId) || presets[0];
@@ -1732,7 +1736,8 @@ const App: React.FC = () => {
     toggle: toggleShelf,
     content: <BlueprintShelf
       lang={lang}
-      items={inBattle ? battleBlueprints : blueprints}
+      items={inBattle ? battleBlueprints : personalBlueprints}
+      personalCount={personalBlueprints.length}
       selected={blueprintGuide?.blueprint}
       requiredSize={inBattle || cards.length ? cardSize : undefined}
       remaining={inBattle ? battle.budgets[battle.state.activeSide].structureLeft : undefined}
@@ -2160,7 +2165,7 @@ const App: React.FC = () => {
         lang={lang}
         cardSize={cardSize}
         snapshot={blueprintSnapshot}
-        blueprints={appState === AppState.BATTLE ? battleBlueprints : blueprints}
+        blueprints={appState === AppState.BATTLE ? battleBlueprints : personalBlueprints}
         presets={presets}
         currentCameraHint={cameraHintRef.current}
         onRefreshSnapshot={captureBlueprintSnapshot}

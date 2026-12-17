@@ -1525,3 +1525,12 @@ kbd { display: inline-flex; min-width: 20px; height: 18px; align-items: center; 
 }
 .shelf-manage { border-top: 1px solid var(--line); padding-block: 12px; }
 .shelf-manage:hover, .build-tabs button:hover { color: var(--accent-ink); }
+
+.shelf-search {
+  margin: 9px 10px 0; padding: 8px 10px; border: 1px solid var(--line);
+  border-radius: 6px; color: var(--ink); background: var(--surface-raised); font-size: 12px;
+}
+.shelf-search:focus { outline: 1px solid var(--accent); }
+.blueprint-shelf h3 {
+  grid-column: 1 / -1; margin: 4px 2px 0; color: var(--muted); font-size: 12px;
+}
