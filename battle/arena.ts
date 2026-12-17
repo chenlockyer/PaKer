@@ -81,8 +81,7 @@ export const zoneOf = (arena: BattleArena, side: BattleSide) => arena.zones[side
  * Where a side's camera looks when the HUD asks to frame a player.
  *
  * `mine` is the default fighting view: stand behind your own house and look
- * across the table at the opponent, so your zone fills the lower third, the
- * neutral band the middle and the enemy's house the upper third. `theirs`
+ * across the table at the opponent, orbiting around the home zone. `theirs`
  * pushes up to the front edge of your own zone for a close look at the target.
  */
 export const sideCamera = (
@@ -98,12 +97,9 @@ export const sideCamera = (
   const [otherX, otherZ] = rectCenter(arena.zones[opponent]);
 
   if (view === 'mine') {
-    // Over the shoulder, facing the enemy. These numbers are tuned so both
-    // 13.5 × 13.5 zones fit in a 45° frame: own zone in the lower third, the
-    // enemy's in the upper third, with the neutral band between them.
     return {
-      position: [ownX + outward * 2, 36, ownZ + outward * 28],
-      target: [0, 1.5, -outward * 2],
+      position: [ownX, 12, ownZ + outward * 19],
+      target: [ownX, 1.5, ownZ],
     };
   }
 

@@ -339,7 +339,12 @@ const App: React.FC = () => {
     }
     if (next.phase !== previous.phase || next.activeSide !== previous.activeSide) {
       setShowBlueprintStudio(false);
-      if (next.phase === 'fire') playCountdownSound();
+      if (next.phase === 'engineer') {
+        // An upright blueprint preset would make newly loaded ammo topple and count as damage.
+        setCurrentPresetId('flat_portrait');
+        setLaunchPreset('short-edge');
+      }
+      if (next.phase === 'fire' && next.config.timed) playCountdownSound();
       if (next.phase === 'finished') {
         if (next.outcome?.winner === 'draw') playFailureSound();
         else playSuccessSound();
@@ -1516,6 +1521,8 @@ const App: React.FC = () => {
     // own house, looking at the opponent.
     if (battle.state.phase === 'build' || battle.state.phase === 'inspect') {
       battle.requestCamera('mine');
+    } else if (battle.state.phase === 'fire') {
+      battle.requestCamera('fire');
     }
     // Only reframe on phase/side changes, never on every tick.
     // eslint-disable-next-line react-hooks/exhaustive-deps

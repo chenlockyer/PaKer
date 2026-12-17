@@ -257,20 +257,39 @@ const TutorialWorldBridge = ({
 
 const BattleCameraDirector = ({ request }: { request: BattleCameraRequest | null }) => {
   const { camera, controls } = useThree();
-  const appliedRef = React.useRef(-1);
+  const orbit = controls as (typeof controls & { target: THREE.Vector3; update: () => void }) | null;
+  const motion = React.useRef<null | {
+    start: THREE.Vector3; end: THREE.Vector3;
+    from: THREE.Spherical; to: THREE.Spherical; elapsed: number;
+  }>(null);
 
   useEffect(() => {
-    if (!request || request.token === appliedRef.current) return;
-    appliedRef.current = request.token;
-    camera.position.set(...request.position);
-    const orbit = controls as { target?: THREE.Vector3; update?: () => void } | null;
-    if (orbit?.target) {
-      orbit.target.set(...request.target);
-      orbit.update?.();
-    } else {
-      camera.lookAt(new THREE.Vector3(...request.target));
-    }
-  }, [camera, controls, request]);
+    if (!request || !orbit) return;
+    const start = orbit.target.clone();
+    const end = new THREE.Vector3(...request.target);
+    const from = new THREE.Spherical().setFromVector3(camera.position.clone().sub(start));
+    const to = new THREE.Spherical().setFromVector3(new THREE.Vector3(...request.position).sub(end));
+    // Follow the short arc around the board instead of cutting through the houses.
+    const delta = to.theta - from.theta;
+    to.theta = from.theta + Math.atan2(Math.sin(delta), Math.cos(delta));
+    motion.current = { start, end, from, to, elapsed: 0 };
+  }, [camera, orbit, request]);
+
+  useFrame((_, dt) => {
+    const move = motion.current;
+    if (!move || !orbit) return;
+    move.elapsed += dt;
+    const t = THREE.MathUtils.smoothstep(move.elapsed, 0, 0.55);
+    const { from, to } = move;
+    orbit.target.lerpVectors(move.start, move.end, t);
+    camera.position.setFromSphericalCoords(
+      THREE.MathUtils.lerp(from.radius, to.radius, t),
+      THREE.MathUtils.lerp(from.phi, to.phi, t),
+      THREE.MathUtils.lerp(from.theta, to.theta, t),
+    ).add(orbit.target);
+    orbit.update();
+    if (t === 1) motion.current = null;
+  });
 
   return null;
 };
@@ -395,6 +414,7 @@ const GameScene: React.FC<GameSceneProps> = ({
 
             <OrbitControls
               makeDefault
+              enablePan={!battle}
               minPolarAngle={0}
               maxPolarAngle={Math.PI / 2 - 0.1}
               dampingFactor={0.05}

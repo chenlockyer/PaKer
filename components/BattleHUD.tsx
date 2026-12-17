@@ -64,7 +64,7 @@ export interface BattleHUDProps {
   onReady: () => void;
   onSkip: () => void;
   onResign: () => void;
-  onRequestCamera: (view: 'global' | 'mine' | 'theirs') => void;
+  onRequestCamera: (view: 'global' | 'mine' | 'theirs' | 'fire') => void;
   onRematch: () => void;
   onExit: () => void;
   onUndo: () => void;
@@ -192,6 +192,8 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
   const budget = budgets[side];
   const collapse = state.sides[side].collapse;
   const duration = phaseDurationMs(state);
+  const unlimited = !state.config.timed;
+  const hasAmmo = state.cards.some(card => card.side === state.activeSide && card.role === 'ammo');
   const progress = duration > 0 ? Math.max(0, Math.min(1, state.timeLeftMs / duration)) : 0;
   const turn = Math.min(turnIndexOf(state) + 1, totalTurns(state));
   const isBuild = state.phase === 'build';
@@ -220,8 +222,8 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
     reserve: '储备牌',
     reload: '装填弹药',
     hintBuild: '先搭底座再往上加：每张立着的牌都算进倒塌率，倒掉一半就输。',
-    hintEngineer: '这一回合可以放 1 张储备牌，或者装填 1 张弹药。',
-    hintFire: '按住自己的弹药牌蓄力，松手打出去。',
+    hintEngineer: '放置弹药牌后自动进入发射视角。改放储备牌只能加固建筑。',
+    hintFire: '按住金色高亮的弹药牌蓄力，松手打出去。',
     hintWait: '等待结算，双方都不能操作。',
     camera: '视角',
     global: '全局',
@@ -269,7 +271,7 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
     reload: 'Load ammo',
     hintBuild: 'Base first, then stack: every card standing on an edge counts, and half of them falling loses.',
     hintEngineer: 'One engineering action: place a reserve card or load one ammo card.',
-    hintFire: 'Press and hold one of your ammo cards, release to fire.',
+    hintFire: 'Press and hold a highlighted ammo card, release to fire.',
     hintWait: 'Resolving — neither side may act.',
     camera: 'Camera',
     global: 'Global',
@@ -298,6 +300,19 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
     blueprintActive: 'Guiding',
     noBlueprint: 'No saved blueprints',
   }), [lang]);
+
+  const actionHint = () => {
+    if (isBuild) return copy.hintBuild;
+    if (isEngineer) return copy.hintEngineer;
+    if (!isFire) return copy.hintWait;
+    if (!hasAmmo) return lang === 'zh'
+      ? '场上没有己方弹药牌。请放弃攻击，下回合选择装填弹药。'
+      : 'No ammo on the table. Pass and load ammo next turn.';
+    if (launchPreset === 'card-back-half') return lang === 'zh'
+      ? '翻滚需要按住弹药牌背面。看不到牌背时，请切换直线或斜抛。'
+      : 'Hold the back of the ammo card or switch to another launch mode.';
+    return copy.hintFire;
+  };
 
   const phaseTitle = state.phase === 'build' ? copy.buildTitle
     : state.phase === 'settle' ? copy.settleTitle
@@ -335,9 +350,9 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
               {lang === 'zh' ? `请交给${player}` : `Pass to ${player}`}
             </h2>
             <p>{isBuild
-              ? (lang === 'zh' ? `建造 ${state.config.buildSeconds} 秒，至少立起 ${MIN_STANDING_CARDS} 张牌` : `Build for ${state.config.buildSeconds}s. Stand at least ${MIN_STANDING_CARDS} cards.`)
+              ? unlimited ? copy.hintBuild : (lang === 'zh' ? `建造 ${state.config.buildSeconds} 秒，至少立起 ${MIN_STANDING_CARDS} 张牌` : `Build for ${state.config.buildSeconds}s. Stand at least ${MIN_STANDING_CARDS} cards.`)
               : (lang === 'zh' ? '先观察战场，再补牌或装填，最后发射。' : 'Inspect the table, reinforce or reload, then fire.')}</p>
-            <p>{lang === 'zh' ? '牌桌和计时已暂停，准备好再继续。' : 'Table and clock paused until you are ready.'}</p>
+            <p>{lang === 'zh' ? '牌桌已暂停，准备好再继续。' : 'Table paused until you are ready.'}</p>
             <button className="primary-button" autoFocus onClick={onReady}>
               {lang === 'zh' ? `${player}准备好了` : `${player} ready`}
             </button>
@@ -360,11 +375,11 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
             )}
           </strong>
         </div>
-        <div className={`battle-clock ${state.timeLeftMs <= 5000 && !finished ? 'is-urgent' : ''}`}>
-          <strong>{finished ? '—' : formatSeconds(state.timeLeftMs)}</strong>
-          <div className="battle-clock-track">
+        <div className={`battle-clock ${!unlimited && state.timeLeftMs <= 5000 && !finished ? 'is-urgent' : ''}`}>
+          <strong>{finished ? '—' : unlimited ? '∞' : formatSeconds(state.timeLeftMs)}</strong>
+          {!unlimited && <div className="battle-clock-track">
             <i style={{ width: `${progress * 100}%` }} className={`phase-${state.phase}`} />
-          </div>
+          </div>}
           <small>{copy.turn} {turn}/{totalTurns(state)}</small>
         </div>
         <div className="battle-topbar-side is-right">
@@ -411,11 +426,11 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
               disabled={isEngineer && state.sides[side].engineerUsedThisTurn}
               onClick={() => onSetRole('structure')}
             >
-              {isEngineer ? copy.reserve : copy.structure}
+              {isEngineer ? (lang === 'zh' ? '储备牌 · 加固' : 'Reinforce') : copy.structure}
             </button>
             <button
               className={pendingRole === 'ammo' ? 'is-active' : ''}
-              disabled={isEngineer && state.sides[side].engineerUsedThisTurn}
+              disabled={budget.ammoLeft === 0 || (isEngineer && state.sides[side].engineerUsedThisTurn)}
               onClick={() => onSetRole('ammo')}
             >
               {isEngineer ? copy.reload : copy.ammo}
@@ -423,12 +438,7 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
           </div>
         )}
 
-        <p className="battle-hint">
-          {isBuild ? copy.hintBuild
-            : isEngineer ? copy.hintEngineer
-              : isFire ? copy.hintFire
-                : copy.hintWait}
-        </p>
+        <p className="battle-hint">{actionHint()}</p>
 
         {isBuild && !canFinishBuild && (
           <p className="battle-warning">
@@ -535,6 +545,7 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
           </div>}
           {isFire && <div className="battle-toolbar-group battle-toolbar-launch">
             <span>{copy.launchMode}</span>
+            <button disabled={!hasAmmo} onClick={() => onRequestCamera('fire')}>{lang === 'zh' ? '发射视角' : 'Aim camera'}</button>
             {LAUNCH_PRESETS.map(option => (
               <button
                 key={option.id}

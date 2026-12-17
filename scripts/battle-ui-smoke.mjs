@@ -95,9 +95,10 @@ const drive = async (browser) => {
     log('blueprints in the studio:', await cards.count());
     await cards.nth(cardIndex).getByRole('button', { name: '一键放置' }).click();
     await page.waitForTimeout(700);
+    const original = await budgetText(0);
     for (const [fx, fy] of spots) {
       await clickAt(fx, fy);
-      if ((await verdictText()) === 'none') return [fx, fy];
+      if ((await budgetText(0)) !== original) return [fx, fy];
     }
     return null;
   };
@@ -105,6 +106,9 @@ const drive = async (browser) => {
   log('phase after start:', await phaseName(), '| clock', await clock());
 
   // 1. The neutral band refuses placements and says why.
+  assert.equal(await clock(), '∞');
+  await page.getByRole('button', { name: '全局' }).click();
+  await page.waitForTimeout(1000);
   await clickAt(0.5, 0.5);
   log('verdict inside the neutral band:', await verdictText());
 
@@ -112,7 +116,7 @@ const drive = async (browser) => {
   await page.getByRole('button', { name: '己方' }).click();
   await page.waitForTimeout(900);
   const before = await budgetText(0);
-  const spot = await quickPlaceBlueprint(1, [[0.5, 0.78], [0.46, 0.82], [0.54, 0.74], [0.5, 0.7]]);
+  const spot = await quickPlaceBlueprint(1, [[0.5, 0.56], [0.46, 0.58], [0.54, 0.54]]);
   log('blueprint placed at', spot, '| structure budget', before, '→', await budgetText(0));
   await page.waitForTimeout(1200);
   log('blue collapse:', await collapseText(0));
@@ -136,7 +140,7 @@ const drive = async (browser) => {
   assert.match(await phaseName(), /红方/);
   await page.getByRole('button', { name: '己方' }).click();
   await page.waitForTimeout(900);
-  const redSpot = await quickPlaceBlueprint(1, [[0.5, 0.78], [0.46, 0.82], [0.54, 0.74], [0.5, 0.7]]);
+  const redSpot = await quickPlaceBlueprint(1, [[0.5, 0.56], [0.46, 0.58], [0.54, 0.54]]);
   log('red blueprint placed at', redSpot, '| structure budget', await budgetText(0));
   await page.waitForTimeout(1000);
   log('red collapse:', await collapseText(1));
@@ -156,8 +160,16 @@ const drive = async (browser) => {
   await parkMouse();
   await page.screenshot({ path: path.join(SHOTS, 'battle-turn.png') });
 
-  await page.getByRole('button', { name: '跳过' }).click();
-  await page.getByRole('button', { name: '放弃攻击' }).click();
+  assert.match(await page.locator('.battle-role-row .is-active').innerText(), /装填弹药/);
+  await clickAt(0.69, 0.6);
+  await page.locator('.phase-fire').first().waitFor();
+  await page.waitForTimeout(1400);
+  await page.screenshot({ path: path.join(SHOTS, 'battle-aim.png') });
+  await page.mouse.move(box.x + box.width * 0.5, box.y + box.height * 0.645);
+  await page.mouse.down();
+  await page.waitForTimeout(650);
+  await page.mouse.up();
+  await page.locator('.battle-phase-name.phase-resolve').waitFor();
   await page.getByRole('button', { name: '红方准备好了' }).click();
   assert.match(await phaseName(), /红方/);
 

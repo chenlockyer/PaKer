@@ -398,6 +398,9 @@ export const tick = (
   const outcome = evaluateOutcome(next);
   if (outcome) return finish(next, outcome, nowMs);
 
+  // Keep scoring live while waiting for player input. Physics phases still settle automatically.
+  if (!next.config.timed && ['build', 'engineer', 'fire'].includes(next.phase)) return next;
+
   const timeLeftMs = Math.max(0, next.timeLeftMs - dt);
   next = { ...next, timeLeftMs };
 

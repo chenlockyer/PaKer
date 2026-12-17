@@ -33,6 +33,7 @@ export interface BattleConfig {
   /** Rounds per player. The design doc caps this at 8. */
   rounds: number;
   /** Build time per side. */
+  timed: boolean;
   buildSeconds: number;
   inspectSeconds: number;
   engineerSeconds: number;
@@ -170,6 +171,7 @@ export const DEFAULT_BATTLE_CONFIG: BattleConfig = {
   schemaVersion: 2,
   arenaId: 'standard',
   rounds: 6,
+  timed: false,
   buildSeconds: 150,
   inspectSeconds: 3,
   engineerSeconds: 15,

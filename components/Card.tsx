@@ -166,8 +166,8 @@ const LaunchChargePreview = ({
         <sphereGeometry args={[0.065, 14, 10]} />
         <meshBasicMaterial color="#f59e0b" depthTest={false} />
       </mesh>
-      <Line points={[contact, end]} color="#e66a2c" lineWidth={4} depthTest={false} />
-      <mesh position={end} quaternion={arrowRotation}>
+      <Line renderOrder={24} points={[contact, end]} color="#e66a2c" lineWidth={4} depthTest={false} />
+      <mesh renderOrder={24} position={end} quaternion={arrowRotation}>
         <coneGeometry args={[0.09, 0.26, 14]} />
         <meshBasicMaterial color="#e66a2c" depthTest={false} />
       </mesh>
@@ -499,6 +499,20 @@ const Card: React.FC<CardProps> = ({
   // Hover state
   const [hovered, setHovered] = useState(false);
 
+  const showAim = interactionEnabled && pointerMode === PointerMode.LAUNCH &&
+    launchAllowed && data.role === 'ammo' && !data.locked;
+  const [aim, setAim] = useState<ReturnType<typeof resolveLaunchTarget> | null>(null);
+  const updateAim = (event: ThreeEvent<PointerEvent>) => {
+    if (!showAim || !meshRef.current || launchChargeRef.current) return;
+    const local = meshRef.current.worldToLocal(event.point.clone());
+    const next = resolveLaunchTarget(launchPreset, local.toArray(), dimensions);
+    setAim(previous => previous?.candidateIndex === next.candidateIndex && previous.valid === next.valid ? previous : next);
+  };
+  useEffect(() => setAim(null), [launchPreset, showAim]);
+  const preview = showAim && !chargePreview
+    ? aim ?? resolveLaunchTarget(launchPreset, [0, -dimensions.thickness / 2, data.owner === 'A' ? 1 : -1], dimensions)
+    : null;
+
   const handlePointerOver = (e: any) => {
     e.stopPropagation(); // Only highlight top card
     if (interactionEnabled && pointerMode !== PointerMode.PLACE) {
@@ -507,6 +521,7 @@ const Card: React.FC<CardProps> = ({
   };
 
   const handlePointerOut = () => {
+    setAim(null);
     setHovered(false);
   };
 
@@ -654,6 +669,7 @@ const Card: React.FC<CardProps> = ({
   };
 
   const moveActiveGesture = (event: ThreeEvent<PointerEvent>) => {
+    updateAim(event);
     const charge = launchChargeRef.current;
     if (charge?.pointerId === event.pointerId) {
       return;
@@ -757,6 +773,10 @@ const Card: React.FC<CardProps> = ({
   let emissiveColor = data.role === 'core' ? '#b45309' : 'black';
   let emissiveIntensity = data.role === 'core' ? 0.22 : 0;
 
+  if (pointerMode === PointerMode.LAUNCH && launchAllowed && data.role === 'ammo') {
+    emissiveColor = '#ffb020';
+    emissiveIntensity = hovered ? 0.85 : 0.42;
+  }
   if (hovered) {
     if (pointerMode === PointerMode.DELETE) {
       emissiveColor = '#ef4444';
@@ -818,6 +838,20 @@ const Card: React.FC<CardProps> = ({
         <meshStandardMaterial map={texture} attach="material-1" emissive={emissiveColor} emissiveIntensity={emissiveIntensity} />
         <meshStandardMaterial color={backColor} attach="material-2" emissive={emissiveColor} emissiveIntensity={emissiveIntensity} />
       </mesh>
+      {preview?.valid && (
+        <group position={preview.contactLocal} quaternion={new THREE.Quaternion().setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0), new THREE.Vector3(...preview.directionLocal),
+        )}>
+          <mesh position={[0, 0.64, 0]} renderOrder={24} raycast={() => null}>
+            <cylinderGeometry args={[0.026, 0.026, 1.28, 8]} />
+            <meshBasicMaterial color="#ff6b00" depthTest={false} depthWrite={false} />
+          </mesh>
+          <mesh position={[0, 1.4, 0]} renderOrder={24} raycast={() => null}>
+            <coneGeometry args={[0.12, 0.3, 12]} />
+            <meshBasicMaterial color="#ff6b00" depthTest={false} depthWrite={false} />
+          </mesh>
+        </group>
+      )}
     </RigidBody>
     {launchPreview && (
       <CardLaunchPreview

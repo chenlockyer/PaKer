@@ -167,9 +167,11 @@ export const useBattleController = ({
         (next.phase === 'build' || next.phase === 'inspect');
       waitingRef.current = handoff;
       setAwaitingReady(handoff);
-      if (handoff) {
-        pendingRoleRef.current = 'structure';
-        setPendingRole('structure');
+      if (handoff || next.phase === 'engineer') {
+        const role = next.phase === 'engineer' && usageRef.current[next.activeSide].ammo < next.config.ammoCards
+          ? 'ammo' : 'structure';
+        pendingRoleRef.current = role;
+        setPendingRole(role);
       }
       phaseChangeRef.current?.(next, previous);
     }
@@ -274,16 +276,26 @@ export const useBattleController = ({
   }, [active, arena, collectSamples, commit, finaliseShot, liveTransforms]);
 
   /* ---------------- camera ---------------- */
-  const requestCamera = useCallback((view: 'global' | 'mine' | 'theirs' = 'global') => {
+  const requestCamera = useCallback((view: 'global' | 'mine' | 'theirs' | 'fire' = 'mine') => {
     const current = stateRef.current;
-    const shot = sideCamera(arena, current.activeSide, view);
+    const side = current.activeSide;
+    const shot = sideCamera(arena, side, view === 'fire' ? 'mine' : view);
+    if (view === 'fire') {
+      const ammo = [...cardsRef.current].reverse().find(card => card.owner === side && card.role === 'ammo');
+      if (ammo) {
+        const [x, , z] = liveTransforms.current.get(ammo.id)?.position ?? ammo.position;
+        const outward = side === 'A' ? 1 : -1;
+        shot.position = [x, 6, z + outward * 10];
+        shot.target = [x, 1.2, z];
+      }
+    }
     cameraTokenRef.current += 1;
     setCameraRequest({
       token: cameraTokenRef.current,
       position: shot.position,
       target: shot.target,
     });
-  }, [arena]);
+  }, [arena, liveTransforms]);
 
   /* ---------------- match lifecycle ---------------- */
   const start = useCallback((config: Partial<BattleConfig>) => {
@@ -298,7 +310,7 @@ export const useBattleController = ({
     setPendingRole('structure');
     commit(next);
     cameraTokenRef.current += 1;
-    const shot = sideCamera(getArena(next.config.arenaId), 'A', 'global');
+    const shot = sideCamera(getArena(next.config.arenaId), 'A', 'mine');
     setCameraRequest({ token: cameraTokenRef.current, position: shot.position, target: shot.target });
   }, [commit]);
 

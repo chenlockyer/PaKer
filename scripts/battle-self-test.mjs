@@ -107,7 +107,20 @@ try {
   assert.equal(arenaModule.isInsideZone(arena, 'A', [7.5, 1, 10]), false, 'outside the square');
 
   /* --- build order and round cycle --------------------------------- */
-  let state = engine.createBattleState({ rounds: 2, buildSeconds: 10 });
+  for (const side of ['A', 'B']) {
+    const camera = arenaModule.sideCamera(arena, side);
+    const zone = arena.zones[side];
+    assert.equal(camera.target[0], (zone.minX + zone.maxX) / 2);
+    assert.equal(camera.target[2], (zone.minZ + zone.maxZ) / 2);
+    assert.ok(Math.abs(camera.position[2]) > Math.abs(camera.target[2]));
+  }
+  const free = engine.startBattle(engine.createBattleState({}), 0);
+  for (const phase of ['build', 'engineer', 'fire']) {
+    const after = engine.tick({ ...free, phase }, 600_000, 600_000, { arena });
+    assert.equal(after.phase, phase);
+    assert.equal(after.timeLeftMs, free.timeLeftMs);
+  }
+  let state = engine.createBattleState({ timed: true, rounds: 2, buildSeconds: 10 });
   assert.equal(state.phase, 'idle');
   state = engine.startBattle(state, 0);
   assert.equal(state.phase, 'build');
@@ -253,7 +266,7 @@ try {
   assert.equal(resigned.outcome.reason, 'resign');
 
   const runToLimit = (engine_, seed, flatA = []) => {
-    let limit = engine_.createBattleState({ rounds: 1, inspectSeconds: 0.1, engineerSeconds: 0.1, fireSeconds: 0.1, resolveSeconds: 0.1 });
+    let limit = engine_.createBattleState({ timed: true, rounds: 1, inspectSeconds: 0.1, engineerSeconds: 0.1, fireSeconds: 0.1, resolveSeconds: 0.1 });
     limit = engine_.startBattle(limit, 0);
     limit = seedSide(engine_, limit, 'A', seed);
     limit = engine_.skipPhase(limit, 'A', 10);
