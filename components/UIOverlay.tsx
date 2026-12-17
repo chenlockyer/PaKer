@@ -21,7 +21,14 @@ import { translations } from '../utils/translations';
 import ChallengeHUD from './ChallengeHUD';
 import { InputAction, useInput, useInputAction } from '../input/InputContext';
 
+export interface BlueprintDrawer {
+  open: boolean;
+  toggle: (open: boolean) => void;
+  content: React.ReactNode;
+}
+
 interface UIOverlayProps {
+  blueprintDrawer?: BlueprintDrawer;
   presets: RotationPreset[];
   currentPresetId: string;
   setPresetId: (id: string) => void;
@@ -209,6 +216,7 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
   onSave,
   onLoad,
   onOpenBlueprint,
+  blueprintDrawer,
   blueprintGuide,
   blueprintProgress,
   onRotateBlueprint,
@@ -475,7 +483,7 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
         </section>
       )}
 
-      <BuildControls {...{presets, currentPresetId, setPresetId, interactionMode, setInteractionMode,
+      <BuildControls blueprintDrawer={blueprintDrawer} {...{presets, currentPresetId, setPresetId, interactionMode, setInteractionMode,
         pointerMode, setPointerMode, launchPreset, setLaunchPreset, isFreezeMode, setIsFreezeMode,
         interactionEnabled, lang, tutorialCue, gameMode, onUndo, onRedo}} />
 
@@ -814,7 +822,7 @@ function useControlLabels(lang: UIOverlayProps['lang']) {
 }
 
 type BuildControlsProps = Pick<UIOverlayProps,
-  'presets' | 'currentPresetId' | 'setPresetId' | 'interactionMode' | 'setInteractionMode' |
+  'blueprintDrawer' | 'presets' | 'currentPresetId' | 'setPresetId' | 'interactionMode' | 'setInteractionMode' |
   'pointerMode' | 'setPointerMode' | 'launchPreset' | 'setLaunchPreset' | 'isFreezeMode' |
   'setIsFreezeMode' | 'interactionEnabled' | 'lang' | 'onUndo' | 'onRedo'
 > & {
@@ -826,8 +834,9 @@ type BuildControlsProps = Pick<UIOverlayProps,
 export function BuildControls({
   presets, currentPresetId, setPresetId, interactionMode, setInteractionMode,
   pointerMode, setPointerMode, launchPreset, setLaunchPreset, isFreezeMode, setIsFreezeMode,
-  interactionEnabled, lang, tutorialCue, gameMode, onUndo, onRedo, battlePhase,
+  interactionEnabled, lang, tutorialCue, gameMode, onUndo, onRedo, battlePhase, blueprintDrawer,
 }: BuildControlsProps) {
+  const browsing = blueprintDrawer?.open;
   const firing = battlePhase === 'fire';
   const building = battlePhase === 'build';
   const t = translations[lang];
@@ -869,10 +878,15 @@ export function BuildControls({
       {pointerMode !== PointerMode.DELETE && pointerMode !== PointerMode.LAUNCH && (
         <aside className={`preset-drawer ${presetOpen ? '' : 'is-collapsed'}`}>
           <div className="panel-heading">
-            <div>
+            {blueprintDrawer && presetOpen ? (
+              <div className="build-tabs">
+                <button aria-pressed={!browsing} onClick={() => blueprintDrawer.toggle(false)}>{lang === 'zh' ? '单牌姿态' : 'Cards'}</button>
+                <button aria-pressed={browsing} onClick={() => blueprintDrawer.toggle(true)}>{lang === 'zh' ? '蓝图建筑' : 'Blueprints'}</button>
+              </div>
+            ) : browsing ? <strong>{labels.blueprint}</strong> : <div>
               <span className="panel-kicker">{labels.presetTitle}</span>
               <strong>{t[presets.find(p => p.id === currentPresetId)?.name as keyof typeof t] || presets.find(p => p.id === currentPresetId)?.name}</strong>
-            </div>
+            </div>}
             <button
               className="panel-toggle"
               onClick={() => setPresetOpen(value => !value)}
@@ -882,7 +896,8 @@ export function BuildControls({
             </button>
           </div>
 
-          {presetOpen && interactionMode === InteractionMode.QUICK && (
+          {presetOpen && browsing && blueprintDrawer.content}
+          {presetOpen && !browsing && interactionMode === InteractionMode.QUICK && (
             <div className="preset-scroll">
               {(Object.keys(groupedPresets) as PresetGroup[]).map(group => groupedPresets[group].length > 0 && (
                 <section className="preset-group" key={group}>
@@ -911,7 +926,7 @@ export function BuildControls({
             </div>
           )}
 
-          {presetOpen && interactionMode === InteractionMode.PRECISION && (
+          {presetOpen && !browsing && interactionMode === InteractionMode.PRECISION && (
             <div className="precision-panel">
               <PresetDiagram preset={presets.find(preset => preset.id === currentPresetId) ?? presets[0]} />
               <strong>{labels.precision}</strong>
@@ -925,7 +940,7 @@ export function BuildControls({
             </div>
           )}
 
-          {presetOpen && <div className="height-hint" data-tutorial-target="control:height-lock"><kbd>{formatBinding('card.lockHeight')}</kbd><span>{labels.holdHeight}</span></div>}
+          {presetOpen && !browsing && <div className="height-hint" data-tutorial-target="control:height-lock"><kbd>{formatBinding('card.lockHeight')}</kbd><span>{labels.holdHeight}</span></div>}
         </aside>
       )}
 
@@ -934,14 +949,14 @@ export function BuildControls({
         currentPresetId={currentPresetId}
         setPresetId={setPresetId}
         interactionEnabled={
-          interactionEnabled &&
+          interactionEnabled && !browsing &&
           interactionMode === InteractionMode.QUICK &&
           pointerMode === PointerMode.PLACE
         }
         lang={lang}
       />
 
-            {!firing && <div className="placement-mode">
+            {!firing && !browsing && <div className="placement-mode">
         <button
           className={interactionMode === InteractionMode.QUICK ? 'is-active' : ''}
           onClick={() => setInteractionMode(InteractionMode.QUICK)}

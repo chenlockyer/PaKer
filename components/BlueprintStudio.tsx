@@ -79,7 +79,7 @@ const isBlueprintRunnable = (blueprint: Blueprint) => {
   );
 };
 
-const BlueprintPreview = ({
+export const BlueprintPreview = ({
   snapshot,
   cardDimensions = CARD_DIMENSIONS[CardSize.BRIDGE],
   compact = false,

@@ -6,6 +6,7 @@ import UIOverlay from './components/UIOverlay';
 import MainMenu from './components/MainMenu';
 import PhysicsLab from './components/PhysicsLab';
 import SettingsModal from './components/SettingsModal';
+import BlueprintShelf from './components/BlueprintShelf';
 import BlueprintStudio from './components/BlueprintStudio';
 import LevelStudio from './components/LevelStudio';
 import CampaignSelect from './components/CampaignSelect';
@@ -262,6 +263,7 @@ const App: React.FC = () => {
   const [cards, setCards] = useState<CardData[]>([]);
   const [blueprints, setBlueprints] = useState<Blueprint[]>(loadBlueprints);
   const [blueprintSnapshot, setBlueprintSnapshot] = useState<BlueprintSnapshot | null>(null);
+  const [browsingBlueprints, setBrowsingBlueprints] = useState(false);
   const [blueprintGuide, setBlueprintGuide] = useState<BlueprintGuideState | null>(null);
   const [blueprintRecording, setBlueprintRecording] = useState<BlueprintRecordingState | null>(null);
   const [requestedBlueprintEditorId, setRequestedBlueprintEditorId] = useState<string | null>(null);
@@ -1708,7 +1710,41 @@ const App: React.FC = () => {
     activeTestType === ChallengeTestType.WIND
       ? (currentTestStage?.windStrength ?? currentLevel.windStrength ?? 0)
       : 0;
+  const inBattle = appState === AppState.BATTLE;
+  const quickGuide = blueprintGuide?.placementAction === 'quick-place';
+  const canBrowse = interactionEnabled && gameMode === GameMode.FREE && !blueprintRecording &&
+    (!blueprintGuide || quickGuide) && pointerMode === PointerMode.PLACE &&
+    (inBattle ? battlePhase === 'build' : appState === AppState.GAME);
+  const toggleShelf = (open: boolean) => {
+    setBrowsingBlueprints(open);
+    if (!open && quickGuide) stopBlueprintGuide();
+    if (inBattle) {
+      setBattleVerdict(null);
+      if (open) battle.setPendingRole('structure');
+    }
+  };
+  useEffect(() => {
+    if (!canBrowse) setBrowsingBlueprints(false);
+    if (quickGuide && pointerMode !== PointerMode.PLACE) stopBlueprintGuide();
+  }, [canBrowse, quickGuide, pointerMode, stopBlueprintGuide]);
+  const blueprintDrawer = canBrowse ? {
+    open: browsingBlueprints,
+    toggle: toggleShelf,
+    content: <BlueprintShelf
+      lang={lang}
+      items={inBattle ? battleBlueprints : blueprints}
+      selected={blueprintGuide?.blueprint}
+      requiredSize={inBattle || cards.length ? cardSize : undefined}
+      remaining={inBattle ? battle.budgets[battle.state.activeSide].structureLeft : undefined}
+      onPick={item => {
+        if (inBattle) setBattleVerdict(null);
+        quickPlaceBlueprint(item);
+      }}
+      onManage={inBattle ? () => setShowBlueprintStudio(true) : openBlueprintStudio}
+    />,
+  } : undefined;
   const placementEnabled =
+    !blueprintDrawer?.open &&
     interactionEnabled &&
     battlePlacementAllowed &&
     !blueprintGuide?.placing &&
@@ -1776,6 +1812,7 @@ const App: React.FC = () => {
   useInputAction('action.cancel', event => {
     if (event.phase !== 'down') return;
     setDraggingCardId(null);
+    if (quickGuide || browsingBlueprints) toggleShelf(false);
     if (battlePlacementAllowed) setPointerMode(PointerMode.PLACE);
   });
 
@@ -1873,6 +1910,7 @@ const App: React.FC = () => {
             }}
           />
           <BattleHUD
+            blueprintDrawer={blueprintDrawer}
             lang={lang}
             awaitingReady={battle.awaitingReady}
             onReady={battle.ready}
@@ -1946,7 +1984,8 @@ const App: React.FC = () => {
             onTutorialWorldScreenPoint={setTutorialWorldScreenPoint}
           />
           
-          <UIOverlay 
+          <UIOverlay
+            blueprintDrawer={blueprintDrawer}
             presets={presets}
             currentPresetId={currentPresetId}
             setPresetId={setCurrentPresetId}

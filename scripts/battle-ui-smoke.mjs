@@ -85,15 +85,31 @@ const drive = async (browser) => {
     await page.waitForTimeout(300);
   };
 
-  /** Open the studio, switch to the library, quick place a blueprint, click in the zone. */
-  const quickPlaceBlueprint = async (cardIndex, spots) => {
-    await page.getByRole('button', { name: '蓝图' }).click();
-    await page.waitForTimeout(600);
-    await page.locator('.blueprint-tabs button').nth(1).click();
-    await page.waitForTimeout(400);
-    const cards = page.locator('.blueprint-library article');
-    log('blueprints in the studio:', await cards.count());
-    await cards.nth(cardIndex).getByRole('button', { name: '一键放置' }).click();
+  // Exercise both the quick shelf and the existing studio.
+  const quickPlaceBlueprint = async (cardIndex, spots, useShelf = false) => {
+    if (useShelf) {
+      await page.getByRole('button', { name: '蓝图建筑' }).click();
+      const tile = page.locator('.blueprint-shelf button').nth(cardIndex);
+      assert.ok(await tile.evaluate(el => el.scrollHeight <= el.clientHeight + 1), 'thumbnail and label fit');
+      await tile.click();
+      await page.locator('.siege-guide').waitFor();
+      assert.equal(await page.locator('.blueprint-tabs').count(), 0);
+      await page.keyboard.press('Escape');
+      await page.locator('.preset-scroll .preset-diagram').first().waitFor();
+      await page.getByRole('button', { name: '蓝图建筑' }).click();
+      await tile.click();
+      await page.mouse.move(720, 504);
+      await page.waitForTimeout(900);
+      await page.screenshot({ path: path.join(SHOTS, 'battle-blueprint-preview.png') });
+    } else {
+      await page.getByRole('button', { name: '蓝图', exact: true }).click();
+      await page.waitForTimeout(600);
+      await page.locator('.blueprint-tabs button').nth(1).click();
+      await page.waitForTimeout(400);
+      const cards = page.locator('.blueprint-library article');
+      log('blueprints in the studio:', await cards.count());
+      await cards.nth(cardIndex).getByRole('button', { name: '一键放置' }).click();
+    }
     await page.waitForTimeout(700);
     const original = await budgetText(0);
     for (const [fx, fy] of spots) {
@@ -123,7 +139,7 @@ const drive = async (browser) => {
   await page.getByRole('button', { name: '己方' }).click();
   await page.waitForTimeout(900);
   const before = await budgetText(0);
-  const spot = await quickPlaceBlueprint(1, [[0.5, 0.56], [0.46, 0.58], [0.54, 0.54]]);
+  const spot = await quickPlaceBlueprint(1, [[0.5, 0.56], [0.46, 0.58], [0.54, 0.54]], true);
   log('blueprint placed at', spot, '| structure budget', before, '→', await budgetText(0));
   await page.waitForTimeout(1200);
   log('blue collapse:', await collapseText(0));

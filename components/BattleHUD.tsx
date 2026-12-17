@@ -23,7 +23,7 @@ import {
 import { AMMO_LOAD_LIMIT, isReadyAmmo, phaseDurationMs, totalTurns, turnIndexOf } from '../battle/engine';
 import type { BattleBudgetView, PlacementVerdict } from '../hooks/useBattleController';
 import type { PlacementRole } from '../battle/engine';
-import { BuildControls } from './UIOverlay';
+import { BuildControls, type BlueprintDrawer } from './UIOverlay';
 import { useInput } from '../input/InputContext';
 
 const SIDE_NAME: Record<BattleSide, Record<'zh' | 'en', string>> = {
@@ -69,6 +69,7 @@ export interface BattleHUDProps {
   onRedo: () => void;
   interactionMode: InteractionMode;
   setInteractionMode: (mode: InteractionMode) => void;
+  blueprintDrawer?: BlueprintDrawer;
   onOpenBlueprint: () => void;
   onClearBlueprint: () => void;
   blueprintLabel: string | null;
@@ -146,6 +147,7 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
   onUndo,
   canUndo, canRedo, onRedo, interactionMode, setInteractionMode,
   onOpenBlueprint,
+  blueprintDrawer,
   onClearBlueprint,
   blueprintLabel,
 }) => {
@@ -362,7 +364,7 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
             <button
               className={pendingRole === 'ammo' ? 'is-active' : ''}
               disabled={budget.ammoLeft === 0 || (isEngineer && state.sides[side].engineerUsedThisTurn)}
-              onClick={() => onSetRole('ammo')}
+              onClick={() => { blueprintDrawer?.toggle(false); onSetRole('ammo'); }}
             >
               {isEngineer ? copy.reload : copy.ammo}
             </button>
@@ -418,6 +420,7 @@ const BattleHUD: React.FC<BattleHUDProps> = ({
         <BuildControls
           {...{presets, currentPresetId, setPresetId, interactionMode, setInteractionMode,
             pointerMode, setPointerMode, launchPreset, setLaunchPreset, isFreezeMode, lang, onUndo, onRedo}}
+          blueprintDrawer={blueprintDrawer}
           battlePhase={state.phase}
           interactionEnabled
           setIsFreezeMode={onToggleFreeze}

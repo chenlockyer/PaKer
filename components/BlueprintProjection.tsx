@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { CardSurface } from './Card';
 import { Edges } from '@react-three/drei';
 import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -55,7 +56,7 @@ const BlueprintProjection: React.FC<BlueprintProjectionProps> = ({
   onStepRegression,
 }) => {
   const { camera, gl, raycaster } = useThree();
-  const [hoverOrigin, setHoverOrigin] = useState<[number, number, number]>(guide.origin);
+  const previewRef = useRef<THREE.Group>(null);
   const hoverOriginRef = useRef<[number, number, number]>(guide.origin);
   const hasPlacementHitRef = useRef(false);
   const clickStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -69,7 +70,7 @@ const BlueprintProjection: React.FC<BlueprintProjectionProps> = ({
     if (guide.placing) {
       hoverOriginRef.current = guide.origin;
       hasPlacementHitRef.current = false;
-      setHoverOrigin(guide.origin);
+      previewRef.current?.position.fromArray(guide.origin);
     }
   }, [guide.origin, guide.placing]);
 
@@ -98,14 +99,7 @@ const BlueprintProjection: React.FC<BlueprintProjectionProps> = ({
     };
   }, [gl.domElement, guide.placing, onPlaceOrigin]);
 
-  const projectedGuide = useMemo(
-    () => guide.placing ? { ...guide, origin: hoverOrigin } : guide,
-    [guide, hoverOrigin],
-  );
-  const worldCards = useMemo(
-    () => getBlueprintWorldCards(projectedGuide),
-    [projectedGuide],
-  );
+  const worldCards = useMemo(() => getBlueprintWorldCards(guide), [guide]);
   const orderedSteps = useMemo(
     () => [...guide.blueprint.steps].sort((left, right) => left.order - right.order),
     [guide.blueprint.steps],
@@ -166,7 +160,7 @@ const BlueprintProjection: React.FC<BlueprintProjectionProps> = ({
           nextOrigin[2] !== previousOrigin[2]
         ) {
           hoverOriginRef.current = nextOrigin;
-          setHoverOrigin(nextOrigin);
+          previewRef.current?.position.fromArray(nextOrigin);
         }
       }
       return;
@@ -249,6 +243,18 @@ const BlueprintProjection: React.FC<BlueprintProjectionProps> = ({
   const activeTargetId = matches.find(
     match => currentStepCardIds.has(match.targetId) && match.status !== 'matched',
   )?.targetId ?? currentStep?.cardIds[0] ?? worldCards[0]?.id ?? null;
+  // Move the whole snapshot together. Only the placed cards need physics bodies.
+  if (guide.placing) {
+    return (
+      <group ref={previewRef} visible={guide.visible} rotation={[0, guide.yaw, 0]}>
+        {guide.blueprint.snapshot.cards.map(card => (
+          <mesh key={card.id} position={card.position} quaternion={card.quaternion}>
+            <CardSurface data={card} cardSize={guide.blueprint.cardSize} opacity={0.58} />
+          </mesh>
+        ))}
+      </group>
+    );
+  }
   const dimensions = guide.blueprint.cardDimensions;
 
   return (
@@ -311,7 +317,7 @@ const BlueprintProjection: React.FC<BlueprintProjectionProps> = ({
       })}
 
       {guide.visible && (
-        <group position={projectedGuide.origin}>
+        <group position={guide.origin}>
           <mesh position={[0, 0.012, 0]} rotation={[-Math.PI / 2, 0, 0]} renderOrder={6}>
             <ringGeometry args={[0.18, 0.23, 32]} />
             <meshBasicMaterial color="#3b82f6" transparent opacity={0.75} depthWrite={false} />

@@ -349,6 +349,24 @@ const getCardTexture = (
   return texture;
 };
 
+export function CardSurface({ data, cardSize, opacity = 1, emissive = 'black', emissiveIntensity = 0 }: {
+  data: Pick<CardData, 'color' | 'rank' | 'role'>;
+  cardSize: CardSize;
+  opacity?: number;
+  emissive?: string;
+  emissiveIntensity?: number;
+}) {
+  const texture = getCardTexture(data.color, data.rank, cardSize, data.role);
+  const backColor = data.role === 'core' ? '#b45309' : data.role === 'ammo' ? '#b91c1c' : '#2563eb';
+  const material = { opacity, transparent: opacity < 1, depthWrite: opacity === 1, emissive, emissiveIntensity };
+  return <>
+    <primitive object={getCardGeometry(cardSize)} attach="geometry" />
+    <meshStandardMaterial color="#f0f0f0" attach="material-0" {...material} />
+    <meshStandardMaterial map={texture} attach="material-1" {...material} />
+    <meshStandardMaterial color={backColor} attach="material-2" {...material} />
+  </>;
+}
+
 const Card: React.FC<CardProps> = ({ 
   data, 
   pointerMode = PointerMode.PLACE, 
@@ -364,7 +382,6 @@ const Card: React.FC<CardProps> = ({
   launchAllowed = true,
 }) => {
   const dimensions = CARD_DIMENSIONS[cardSize];
-  const geometry = useMemo(() => getCardGeometry(cardSize), [cardSize]);
   const bodyRef = useRef<RapierRigidBody>(null);
   const colliderRef = useRef<RapierCollider>(null);
   const meshRef = useRef<THREE.Mesh>(null);
@@ -489,12 +506,6 @@ const Card: React.FC<CardProps> = ({
     rapier.RigidBodyType.Dynamic,
     rapier.RigidBodyType.Fixed,
   ]);
-
-  // Texture Gen
-  const texture = useMemo(
-    () => getCardTexture(data.color, data.rank, cardSize, data.role),
-    [data.color, data.rank, cardSize, data.role]
-  );
 
   // Hover state
   const [hovered, setHovered] = useState(false);
@@ -790,10 +801,6 @@ const Card: React.FC<CardProps> = ({
     }
   }
 
-  const backColor = data.role === 'core'
-    ? '#b45309'
-    : data.role === 'ammo' ? '#b91c1c' : '#2563eb';
-
   return (
     <>
     <RigidBody
@@ -833,10 +840,7 @@ const Card: React.FC<CardProps> = ({
         onPointerCancel={cancelActiveGesture}
         onLostPointerCapture={cancelActiveGesture}
       >
-        <primitive object={geometry} attach="geometry" />
-        <meshStandardMaterial color="#f0f0f0" attach="material-0" emissive={emissiveColor} emissiveIntensity={emissiveIntensity} />
-        <meshStandardMaterial map={texture} attach="material-1" emissive={emissiveColor} emissiveIntensity={emissiveIntensity} />
-        <meshStandardMaterial color={backColor} attach="material-2" emissive={emissiveColor} emissiveIntensity={emissiveIntensity} />
+        <CardSurface data={data} cardSize={cardSize} emissive={emissiveColor} emissiveIntensity={emissiveIntensity} />
       </mesh>
       {preview?.valid && (
         <group position={preview.contactLocal} quaternion={new THREE.Quaternion().setFromUnitVectors(
