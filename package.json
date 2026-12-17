@@ -13,6 +13,7 @@
     "dev:electron": "wait-on http-get://127.0.0.1:5173 && cross-env ELECTRON_RENDERER_URL=http://127.0.0.1:5173 electron electron/main.cjs",
     "build": "vite build",
     "preview": "vite preview",
+    "test:first-steps": "node scripts/first-steps-self-test.mjs",
     "test:blueprint": "node scripts/blueprint-self-test.mjs",
     "test:physics": "node scripts/physics-self-test.mjs",
     "test:physics-settings": "node scripts/physics-settings-self-test.mjs",
@@ -34,6 +35,7 @@
     "palace:check": "node scripts/palace/physics-check.mjs"
   },
   "dependencies": {
+    "@dimforge/rapier3d-compat": "0.12.0",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.4.0",
     "@react-three/rapier": "^2.2.0",

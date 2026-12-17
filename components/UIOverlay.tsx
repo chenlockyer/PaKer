@@ -76,6 +76,9 @@ interface UIOverlayProps {
   score: number;
   stars: number;
   onStartTest: () => void;
+  onAssistPlacement?: () => void;
+  onRestoreAttempt: (quick: boolean) => void;
+  finalHeight: number;
   onRetryChallenge: () => void;
   onUndo: () => void;
   onRedo: () => void;
@@ -249,6 +252,7 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
   score,
   stars,
   onStartTest,
+  onAssistPlacement, onRestoreAttempt, finalHeight,
   onRetryChallenge,
   onUndo,
   onRedo,
@@ -508,6 +512,8 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
           score={score}
           stars={stars}
           onStartTest={onStartTest}
+          onAssistPlacement={onAssistPlacement}
+          onRestoreAttempt={onRestoreAttempt} finalHeight={finalHeight}
           onRetry={onRetryChallenge}
           onUndo={onUndo}
           onNext={onNextChallenge}

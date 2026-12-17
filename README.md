@@ -12,6 +12,7 @@
 
 | 想做什么 | 入口 |
 | --- | --- |
+| 三分钟上手 | 主菜单第一项，按住蓄力摧城，再用斜撑和挡风墙保护国王。四关均可直接选择。 |
 | 从两张牌开始闯关 | [六章战役与关卡一览](docs/03-关卡制作/官方战役章节与关卡一览.md) |
 | 自由搭建、保存和复用建筑 | [蓝图选址与旋转](docs/02-操作与规则/蓝图选址与旋转.md) · [纸牌宫殿示例](docs/02-操作与规则/纸牌宫殿存档与验证.md) |
 | 建造堡垒，弹射纸牌击倒对方一半站牌 | [纸牌攻城规则](docs/02-操作与规则/纸牌攻城规则与判负条件.md) |
@@ -37,6 +38,7 @@ npm run dev
 | `npm run desktop` | 构建并启动桌面正式版 |
 | `npm run pack:win` | 生成免安装目录 `release/win-unpacked/` |
 | `npm run dist:win` | 生成 Windows 安装包到 `release/` |
+| `npm run test:first-steps` | 检查新手关卡的物理判定和重复测试 |
 | `npm run test:battle` | 检查攻城回合和判定逻辑 |
 | `npm run test:level-factory` | 复验生成的官方关卡 |
 

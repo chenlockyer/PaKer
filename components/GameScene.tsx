@@ -44,6 +44,8 @@ interface GameSceneProps {
   interactionMode: InteractionMode;
   pointerMode: PointerMode;
   launchPreset: LaunchPreset;
+  physicsRevision?: number;
+  countdownPaused?: boolean;
   isFreezeMode: boolean;
   cards: CardData[];
   addCard: (card: CardData) => void;
@@ -302,7 +304,8 @@ const GameScene: React.FC<GameSceneProps> = ({
   interactionMode,
   pointerMode,
   launchPreset,
-  isFreezeMode, 
+  physicsRevision, countdownPaused,
+  isFreezeMode,
   cards, 
   addCard,
   removeCard,
@@ -381,7 +384,7 @@ const GameScene: React.FC<GameSceneProps> = ({
               />
             )}
 
-            <PhysicsWorld
+            <PhysicsWorld key={physicsRevision}
               rotationPreset={rotationPreset}
               interactionMode={interactionMode}
               pointerMode={pointerMode}
@@ -409,7 +412,7 @@ const GameScene: React.FC<GameSceneProps> = ({
               onBlueprintProgress={onBlueprintProgress}
               onBlueprintStepComplete={onBlueprintStepComplete}
               onBlueprintStepRegression={onBlueprintStepRegression}
-              paused={battle?.paused}
+              paused={battle?.paused || countdownPaused}
               placementGuard={battle?.placementGuard}
               onPlacementStatus={battle?.onPlacementStatus}
               canLaunchCard={battle?.canLaunchCard}

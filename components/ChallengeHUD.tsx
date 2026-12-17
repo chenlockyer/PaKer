@@ -22,6 +22,9 @@ interface ChallengeHUDProps {
   score: number;
   stars: number;
   onStartTest: () => void;
+  onAssistPlacement?: () => void;
+  onRestoreAttempt: (quick: boolean) => void;
+  finalHeight: number;
   onRetry: () => void;
   onUndo: () => void;
   onNext?: () => void;
@@ -33,6 +36,7 @@ const ChallengeHUD: React.FC<ChallengeHUDProps> = ({
   levelName, levelDescription, testType, liveHeight, targetHeight,
   blueprintRequired, blueprintComplete,
   countdown, testTimeRemaining, score, stars, onStartTest, onRetry,
+  onAssistPlacement, onRestoreAttempt, finalHeight,
   onUndo, onNext, hasNext,
 }) => {
   const t = translations[lang];
@@ -75,6 +79,9 @@ const ChallengeHUD: React.FC<ChallengeHUDProps> = ({
             <button data-tutorial-target="control:test" className="primary-button" onClick={onStartTest} disabled={!canStart}>
               {canStart ? copy.test : copy.unavailable}
             </button>
+            {onAssistPlacement && <button style={{ gridColumn: '1 / -1' }} onClick={onAssistPlacement}>
+              {lang === 'zh' ? '辅助放置下一张' : 'Place next guide card'}
+            </button>}
           </div>
         )}
         {phase === ChallengePhase.TESTING && (
@@ -98,6 +105,12 @@ const ChallengeHUD: React.FC<ChallengeHUDProps> = ({
             <div className="result-mark">{phase === ChallengePhase.SUCCESS ? '✓' : '×'}</div>
             <h2>{phase === ChallengePhase.SUCCESS ? copy.complete : copy.failed}</h2>
             <p>{phase === ChallengePhase.SUCCESS ? t.challengeSuccessHint : t.challengeFailedHint}</p>
+            {phase === ChallengePhase.FAILED && (
+              <p className="failure-gap">
+                {lang === 'zh' ? '结算高度' : 'Final height'} {finalHeight.toFixed(2)} m
+                {' / '}{(targetHeight * 0.72).toFixed(2)} m · {lang === 'zh' ? '还差' : 'Short by'} {Math.ceil((targetHeight * 0.72 - finalHeight) * 100)} cm
+              </p>
+            )}
             {phase === ChallengePhase.SUCCESS && (
               <div className="score-block">
                 <div className="rating-pips">
@@ -107,6 +120,10 @@ const ChallengeHUD: React.FC<ChallengeHUDProps> = ({
               </div>
             )}
             <div className="result-actions">
+              <button className="primary-button" onClick={() => onRestoreAttempt(false)}>
+                {lang === 'zh' ? '回到测试前' : 'Edit last build'}
+              </button>
+              <button onClick={() => onRestoreAttempt(true)}>{lang === 'zh' ? '立即重测' : 'Retest now'}</button>
               <button onClick={onRetry}>{copy.retry}</button>
               {phase === ChallengePhase.SUCCESS && onNext && (
                 <button className="primary-button" onClick={onNext}>

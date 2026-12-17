@@ -1576,3 +1576,41 @@ kbd { display: inline-flex; min-width: 20px; height: 18px; align-items: center; 
 .blueprint-shelf h3 {
   grid-column: 1 / -1; margin: 4px 2px 0; color: var(--muted); font-size: 12px;
 }
+
+.menu-layout:has(.intro-entry) { gap: clamp(14px, 4cqh, 52px); }
+.menu-modes:has(.intro-entry) { gap: .65cqh; }
+.menu-modes:has(.intro-entry) .menu-action { padding-block: min(.55em, 1.45cqh); }
+@container (max-height: 640px) {
+  .menu-modes:has(.intro-entry) .menu-action { font-size: min(3.4cqh, 20px); padding-block: .8cqh; }
+  .menu-modes:has(.intro-entry) .menu-action small { margin-top: .15em; }
+}
+.quick-table {
+  position: absolute; inset: 0; display: grid; grid-template-rows: auto auto auto minmax(205px,1fr) auto;
+  overflow: auto; background: radial-gradient(ellipse at 50% 56%, #21645b, #0d3937 60%, #092523);
+  color: #fff5db; text-align: center; font: 15px/1.5 system-ui, sans-serif;
+}
+.quick-table header, .quick-table nav, .quick-table footer {
+  display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 10px;
+}
+.quick-table header { justify-content: space-between; padding: 12px 4vw; color: #f8dca3; }
+.quick-table header strong { font: 600 18px Georgia,serif; letter-spacing: 2px; }
+.quick-table p { margin: 12px 14px 0; }
+.quick-table canvas { display: block; width: 100%; height: 100%; min-height: 0; touch-action: none; cursor: crosshair; }
+.quick-table button {
+  padding: 9px 16px; background: #ffffff0d; border: 1px solid #e8dab54a; border-radius: 7px;
+  font: inherit; color: inherit; cursor: pointer;
+}
+.quick-table button:enabled:hover { border-color: #fff1c9; }
+.quick-table button:disabled { opacity: .55; cursor: default; }
+.quick-table button:is([aria-pressed=true], .gold) { background: #f5d499; color: #193e39; font-weight: 700; }
+.quick-table footer { background: #061d1c85; padding: 14px; min-height: 84px; gap: 16px; }
+.quick-table label { display: inline-flex; align-items: center; gap: 6px; }
+.quick-table input { accent-color: #f5d499; }
+.quick-table input[type=range] { width: 100px; }
+.result-card .failure-gap { color: var(--danger); font-weight: 600; }
+@media(max-width: 760px) {
+  .quick-table { font-size: 13px; }
+  .quick-table button { padding: 6px 8px; }
+  .quick-table header strong { display:none; }
+  .quick-table footer { gap: 8px; }
+}

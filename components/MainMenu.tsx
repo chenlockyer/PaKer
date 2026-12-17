@@ -6,6 +6,7 @@ import { OFFICIAL_TUTORIAL_BLUEPRINTS } from '../services/officialBlueprints';
 
 interface MainMenuProps {
   blueprints: Blueprint[];
+  onIntro: () => void;
   onStartChallenge: () => void;
   onStartBattle: () => void;
   onStartFree: () => void;
@@ -19,7 +20,7 @@ interface MainMenuProps {
 }
 
 
-type Mode = 'challenge' | 'battle' | 'free';
+type Mode = 'intro' | 'challenge' | 'battle' | 'free';
 
 
 const suits = ['♠', '♥', '♣', '♦'];
@@ -223,6 +224,7 @@ function TitleScene({mode, blueprints}: {mode: Mode; blueprints: Blueprint[]}) {
 
 const MainMenu: React.FC<MainMenuProps> = ({
   blueprints,
+  onIntro,
   onStartChallenge,
   onStartBattle,
   onStartFree,
@@ -235,8 +237,10 @@ const MainMenu: React.FC<MainMenuProps> = ({
   lang,
 }) => {
   const zh = lang === 'zh';
-  const [active, setActive] = React.useState<Mode>('challenge');
+  const [active, setActive] = React.useState<Mode>('intro');
   const modes = [
+    { id: 'intro', suit: '♣', title: zh ? '三分钟上手' : 'Quick play',
+      hint: zh ? '一牌摧城 · 保护国王 · 随时跳关' : 'One shot · Protect the King · Skip anytime', start: onIntro },
     { id: 'challenge', suit: '♠', title: zh ? '开始挑战' : 'Start Challenge',
       hint: zh ? '搭起纸牌塔，迎接风力与重压考验' : 'Build a tower to withstand wind and weight', start: onStartChallenge },
     { id: 'battle', suit: '♥', title: zh ? '纸牌攻城' : 'Card Siege',
@@ -246,7 +250,7 @@ const MainMenu: React.FC<MainMenuProps> = ({
   ] as const;
   return (
     <main className="menu-screen ui-scale-surface" data-palette={theme}>
-      <TitleScene mode={active} blueprints={blueprints} />
+      <TitleScene mode={active === 'intro' ? 'challenge' : active} blueprints={blueprints} />
       <div className="menu-layout">
         <header className="menu-title">
           <span>HOUSE OF CARDS</span>
@@ -254,7 +258,7 @@ const MainMenu: React.FC<MainMenuProps> = ({
         </header>
         <section className="menu-modes" aria-label={zh ? '游戏模式' : 'Game modes'}>
           {modes.map((mode, index) => (
-            <button key={mode.id} className={`menu-action ${active === mode.id ? 'is-current' : ''}`}
+            <button key={mode.id} className={`menu-action ${mode.id === 'intro' ? 'intro-entry' : ''} ${active === mode.id ? 'is-current' : ''}`}
               onKeyDown={event => {
                 if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
                 event.preventDefault();

@@ -140,6 +140,7 @@ const levelUsesBlueprintGuide = (level: LevelDefinition) =>
   level.requiresBlueprintMatch || level.tutorial.cues.some(cue => cue.enabled && cue.kind === 'blueprint-step');
 
 const BATTLE_INPUT_PHASES: BattlePhase[] = ['build', 'engineer', 'fire'];
+const FirstSteps = React.lazy(() => import('./components/FirstSteps'));
 const BATTLE_PLACEMENT_PHASES: BattlePhase[] = ['build', 'engineer'];
 const BATTLE_CONFIG_STORAGE_KEY = 'paker_battle_config_v1';
 const BUILT_IN_PRESET_IDS = new Set([
@@ -714,6 +715,21 @@ const App: React.FC = () => {
     if (appState === AppState.BATTLE) battle.noteLaunch(record);
   }, [appState, battle]);
 
+  const [intro, setIntro] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  const [finalHeight, setFinalHeight] = useState(0);
+  const beforeTest = useRef<{
+    cards: typeof cards;
+    guide: typeof blueprintGuide;
+    stepCards: CardData[];
+    stepReady: boolean;
+    progress: typeof blueprintProgress;
+    frozen: boolean;
+    height: number;
+    size: typeof cardSize;
+    preset: string;
+  } | null>(null);
+
   const clearCards = useCallback(() => {
     setCards(previous => {
       if (previous.length > 0) recordCardHistory(previous);
@@ -723,6 +739,7 @@ const App: React.FC = () => {
     launchHistoryRef.current = [];
     setLiveHeight(0);
     if (gameMode === GameMode.CHALLENGE) {
+      setCurrentTestStageIndex(0);
       setChallengePhase(ChallengePhase.BUILDING);
       setChallengeScore(0);
       setChallengeStars(0);
@@ -1299,6 +1316,7 @@ const App: React.FC = () => {
   }, []);
 
   const resetChallengeState = useCallback((testDuration: number) => {
+    beforeTest.current = null;
     setCards([]);
     resetCardHistory();
     setDraggingCardId(null);
@@ -1321,15 +1339,11 @@ const App: React.FC = () => {
     } else {
       stopBlueprintGuide();
     }
-    tutorialDirector.start(currentLevel, activeCustomLevel
-      ? { playtest: true, force: true }
-      : undefined);
+    tutorialDirector.skip();
   }, [
-    activeCustomLevel,
     currentLevel,
-    currentLevel.testDuration,
     resetChallengeState,
-    tutorialDirector.start,
+    tutorialDirector.skip,
     startBlueprintGuide,
     stopBlueprintGuide,
   ]);
@@ -1573,7 +1587,50 @@ const App: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [appState, battle.state.phase, battle.state.activeSide, battle.state.round]);
 
-  const startWindTest = useCallback(() => {
+  const assistPlacement = () => {
+    const target = blueprintProgress.activeTargetId;
+    if (!blueprintGuide || !target || blueprintGuide.placing) return;
+    const card = instantiateBlueprintCards(blueprintGuide.blueprint, {
+      origin: blueprintGuide.origin, yaw: blueprintGuide.yaw, locked: isFreezeMode,
+      idFactory: source => 'assist_' + source,
+    }).find(item => item.id === 'assist_' + target);
+    if (!card || cards.some(item => item.id === card.id)) return;
+    const placed = captureLiveCards(cards, liveCardTransformsRef.current).map(item => ({ ...item, locked: true }));
+    recordCardHistory(placed);
+    setIsFreezeMode(true);
+    setCards([...placed, { ...card, locked: true }]);
+  };
+
+  const restoreAttempt = (testImmediately: boolean) => {
+    const saved = beforeTest.current;
+    if (!saved) return;
+    // Fresh rigid bodies remove residual velocities, forces and dropped weights.
+    liveCardTransformsRef.current.clear();
+    for (const card of saved.cards) {
+      liveCardTransformsRef.current.set(card.id, { position: [...card.position], rotation: [...card.rotation] });
+    }
+    setAttempt(value => value + 1);
+    setCards(saved.cards.map(card => ({ ...card, locked: testImmediately ? false : card.locked })));
+    setCardSize(saved.size);
+    setCurrentPresetId(saved.preset);
+    blueprintCheckpointRef.current = saved.stepCards;
+    blueprintCheckpointReadyRef.current = saved.stepReady;
+    setBlueprintGuide(saved.guide);
+    setBlueprintProgress(saved.progress);
+    liveHeightRef.current = saved.height;
+    setLiveHeight(saved.height);
+    setIsFreezeMode(!testImmediately && saved.frozen);
+    setCurrentTestStageIndex(0);
+    setTestTimeRemaining(currentLevel.testStages[0]?.duration ?? currentLevel.testDuration);
+    setDraggingCardId(null);
+    setPointerMode(PointerMode.PLACE);
+    setChallengeScore(0);
+    setChallengeStars(0);
+    setCountdown(0);
+    setChallengePhase(testImmediately ? ChallengePhase.TESTING : ChallengePhase.BUILDING);
+  };
+
+  const startWindTest = () => {
     if (
       challengePhase !== ChallengePhase.BUILDING ||
       cards.length < currentLevel.minCards ||
@@ -1589,25 +1646,20 @@ const App: React.FC = () => {
       if (checkpoint) saveCampaignSession(checkpoint);
     }
 
-    toggleFreezeMode(false);
+    beforeTest.current = {
+      cards: captureLiveCards(cards, liveCardTransformsRef.current),
+      stepCards: blueprintCheckpointRef.current, stepReady: blueprintCheckpointReadyRef.current,
+      guide: blueprintGuide, progress: blueprintProgress, frozen: isFreezeMode,
+      height: liveHeightRef.current, size: cardSize, preset: currentPresetId,
+    };
+    setIsFreezeMode(false);
+    setCards(beforeTest.current.cards.map(card => ({ ...card, locked: false })));
     setDraggingCardId(null);
     setPointerMode(PointerMode.PLACE);
     setCountdown(3);
     setTestTimeRemaining(activeTestDuration);
     setChallengePhase(ChallengePhase.COUNTDOWN);
-  }, [
-    cards.length,
-    blueprintProgress.complete,
-    challengePhase,
-    challengeTargetHeight,
-    currentLevel.minCards,
-    currentLevel.requiresBlueprintMatch,
-    activeTestDuration,
-    toggleFreezeMode,
-    activeCustomLevel,
-    activeCampaignEntryId,
-    captureCampaignSession,
-  ]);
+  };
 
   const undoCards = useCallback(() => {
     if (gameMode === GameMode.CHALLENGE && challengePhase !== ChallengePhase.BUILDING) return;
@@ -1661,45 +1713,48 @@ const App: React.FC = () => {
   useEffect(() => {
     if (challengePhase !== ChallengePhase.TESTING) return;
 
+    let remaining = activeTestDuration;
     const timer = window.setInterval(() => {
-      setTestTimeRemaining(previous => {
-        const next = Math.max(0, previous - 0.1);
-        if (next > 0) return next;
+      remaining = Math.max(0, Math.round((remaining - .1) * 1000) / 1000);
+      setTestTimeRemaining(remaining);
+      if (remaining > 0) return;
+      window.clearInterval(timer);
 
-        const survived = liveHeightRef.current >= challengeTargetHeight * 0.72;
-        if (survived) {
-          const nextStageIndex = currentTestStageIndex + 1;
-          const nextStage = currentLevel.testStages[nextStageIndex];
-          if (nextStage) {
-            setCurrentTestStageIndex(nextStageIndex);
-            setCountdown(3);
-            setChallengePhase(ChallengePhase.COUNTDOWN);
-            return nextStage.duration;
-          }
-          const unusedCards = currentLevel.maxCards - cards.length;
-          const scoring = currentLevel.scoring;
-          const score = Math.round(
-            scoring.baseScore +
-            liveHeightRef.current * scoring.heightBonus +
-            unusedCards * scoring.unusedCardBonus
-          );
-          const stars =
-            1 +
-            (unusedCards >= 2 ? 1 : 0) +
-            (liveHeightRef.current >= challengeTargetHeight + 0.75 ? 1 : 0);
-          setChallengeScore(score);
-          setChallengeStars(stars);
-          setChallengePhase(ChallengePhase.SUCCESS);
-        } else {
-          setChallengePhase(ChallengePhase.FAILED);
+      const survived = liveHeightRef.current >= challengeTargetHeight * 0.72;
+      if (survived) {
+        const nextStageIndex = currentTestStageIndex + 1;
+        const nextStage = currentLevel.testStages[nextStageIndex];
+        if (nextStage) {
+          setCurrentTestStageIndex(nextStageIndex);
+          setCountdown(3);
+          setChallengePhase(ChallengePhase.COUNTDOWN);
+          setTestTimeRemaining(nextStage.duration);
+          return;
         }
-        return 0;
-      });
+        const unusedCards = currentLevel.maxCards - cards.length;
+        const scoring = currentLevel.scoring;
+        const score = Math.round(
+          scoring.baseScore +
+          liveHeightRef.current * scoring.heightBonus +
+          unusedCards * scoring.unusedCardBonus
+        );
+        const stars =
+          1 +
+          (unusedCards >= 2 ? 1 : 0) +
+          (liveHeightRef.current >= challengeTargetHeight + 0.75 ? 1 : 0);
+        setChallengeScore(score);
+        setChallengeStars(stars);
+        setChallengePhase(ChallengePhase.SUCCESS);
+      } else {
+        setFinalHeight(liveHeightRef.current);
+        setChallengePhase(ChallengePhase.FAILED);
+      }
     }, 100);
 
     return () => window.clearInterval(timer);
   }, [
     challengePhase,
+    activeTestDuration,
     cards.length,
     challengeTargetHeight,
     currentTestStageIndex,
@@ -1907,8 +1962,16 @@ const App: React.FC = () => {
   return (
     <div className="app-shell" data-theme={theme}>
       
-      {appState === AppState.MENU && (
-        <MainMenu 
+      {appState === AppState.MENU && intro && (
+        <React.Suspense fallback={<div role="status">{lang === 'zh' ? '正在布置牌桌…' : 'Setting the table…'}</div>}>
+          <FirstSteps zh={lang === 'zh'} onExit={() => setIntro(false)}
+            onCampaign={() => { setIntro(false); startChallenge(); }}
+            onFree={() => { setIntro(false); startFreeBuild(); }} />
+        </React.Suspense>
+      )}
+      {appState === AppState.MENU && !intro && (
+        <MainMenu
+           onIntro={() => setIntro(true)}
            blueprints={blueprints}
            onStartChallenge={startChallenge}
            onStartBattle={() => setShowBattleSetup(true)}
@@ -2018,6 +2081,8 @@ const App: React.FC = () => {
       {appState === AppState.GAME && (
         <>
           <GameScene
+            physicsRevision={attempt}
+            countdownPaused={challengePhase === ChallengePhase.COUNTDOWN && currentTestStageIndex === 0}
             showFps={showFps}
             rotationPreset={currentPreset}
             interactionMode={interactionMode} 
@@ -2119,6 +2184,12 @@ const App: React.FC = () => {
             stars={challengeStars}
             onStartTest={startWindTest}
             onRetryChallenge={resetChallenge}
+            onAssistPlacement={!activeCustomLevel && currentLevelIndex < 4 && blueprintGuide &&
+              !blueprintGuide.placing && blueprintProgress.activeTargetId && !blueprintProgress.complete &&
+              cards.length < currentLevel.maxCards && !cards.some(c => c.id === 'assist_' + blueprintProgress.activeTargetId)
+              ? assistPlacement : undefined}
+            onRestoreAttempt={restoreAttempt}
+            finalHeight={finalHeight}
             onUndo={undoCards}
             onRedo={redoCards}
             onNextChallenge={activeCustomLevel ? undefined : advanceChallenge}
