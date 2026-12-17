@@ -240,7 +240,7 @@ const MainMenu: React.FC<MainMenuProps> = ({
   const [active, setActive] = React.useState<Mode>('intro');
   const modes = [
     { id: 'intro', suit: '♣', title: zh ? '三分钟上手' : 'Quick play',
-      hint: zh ? '一牌摧城 · 保护国王 · 随时跳关' : 'One shot · Protect the King · Skip anytime', start: onIntro },
+      hint: zh ? '弩射纸牌城 · 搭屋保护国王' : 'One shot · Protect the King · Skip anytime', start: onIntro },
     { id: 'challenge', suit: '♠', title: zh ? '开始挑战' : 'Start Challenge',
       hint: zh ? '搭起纸牌塔，迎接风力与重压考验' : 'Build a tower to withstand wind and weight', start: onStartChallenge },
     { id: 'battle', suit: '♥', title: zh ? '纸牌攻城' : 'Card Siege',

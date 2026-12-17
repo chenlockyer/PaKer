@@ -1964,7 +1964,7 @@ const App: React.FC = () => {
       
       {appState === AppState.MENU && intro && (
         <React.Suspense fallback={<div role="status">{lang === 'zh' ? '正在布置牌桌…' : 'Setting the table…'}</div>}>
-          <FirstSteps zh={lang === 'zh'} onExit={() => setIntro(false)}
+          <FirstSteps theme={theme} zh={lang === 'zh'} onExit={() => setIntro(false)}
             onCampaign={() => { setIntro(false); startChallenge(); }}
             onFree={() => { setIntro(false); startFreeBuild(); }} />
         </React.Suspense>

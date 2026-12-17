@@ -305,7 +305,7 @@ const LaunchActuatorController: React.FC<LaunchActuatorControllerProps> = ({
   return null;
 };
 
-const WindVisual = ({ strength }: { strength: number }) => {
+export const WindVisual = ({ strength }: { strength: number }) => {
   const meshRef = useRef<THREE.InstancedMesh>(null);
   const transform = useMemo(() => new THREE.Object3D(), []);
   const streaks = useMemo(
@@ -399,7 +399,40 @@ const WeightDropPreview = ({ dropHeight }: { dropHeight: number }) => (
   </group>
 );
 
-// The Floor component
+export const TableLights = () => (<>
+      <ambientLight intensity={0.5} />
+      <directionalLight
+        position={[10, 20, 10]}
+        intensity={1}
+        castShadow
+        shadow-mapSize={[1024, 1024]}
+        shadow-camera-near={1}
+        shadow-camera-far={50}
+        shadow-camera-left={-20}
+        shadow-camera-right={20}
+        shadow-camera-top={20}
+        shadow-camera-bottom={-20}
+      />
+</>);
+
+export function TableSurface({meshRef,cardSize}: {meshRef?: React.RefObject<THREE.Mesh>; cardSize: CardSize}) {
+  const gridCellSize = CARD_DIMENSIONS[cardSize].width / 2;
+  const gridDivisions = 100;
+  const gridSize = gridCellSize * gridDivisions;
+  const gridColor = 0x8492a3;
+
+  return (
+      <mesh ref={meshRef} name="placement-floor" receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
+        <planeGeometry args={[100, 100]} />
+        <shadowMaterial opacity={0.3} />
+        <gridHelper
+          args={[gridSize, gridDivisions, gridColor, gridColor]}
+          rotation={[-Math.PI / 2, 0, 0]}
+        />
+      </mesh>
+  );
+}
+
 const Floor = ({
   meshRef,
   cardSize,
@@ -410,11 +443,6 @@ const Floor = ({
   friction: number;
 }) => {
   const colliderRef = useRef<RapierCollider>(null);
-  const gridCellSize = CARD_DIMENSIONS[cardSize].width / 2;
-  const gridDivisions = 100;
-  const gridSize = gridCellSize * gridDivisions;
-  const gridColor = 0x8492a3;
-
   useEffect(() => {
     colliderRef.current?.setFriction(friction);
   }, [friction]);
@@ -429,14 +457,7 @@ const Floor = ({
         frictionCombineRule={CoefficientCombineRule.Multiply}
         restitution={0}
       />
-      <mesh ref={meshRef} name="placement-floor" receiveShadow rotation={[-Math.PI / 2, 0, 0]}>
-        <planeGeometry args={[100, 100]} />
-        <shadowMaterial opacity={0.3} />
-        <gridHelper
-          args={[gridSize, gridDivisions, gridColor, gridColor]}
-          rotation={[-Math.PI / 2, 0, 0]}
-        />
-      </mesh>
+      <TableSurface meshRef={meshRef} cardSize={cardSize} />
     </RigidBody>
   );
 };
@@ -1384,20 +1405,7 @@ const PhysicsWorld: React.FC<PhysicsWorldProps> = ({
         cardsRef={cardsRef}
         onCardLaunch={onCardLaunch}
       />
-      <ambientLight intensity={0.5} />
-      <directionalLight
-        position={[10, 20, 10]}
-        intensity={1}
-        castShadow
-        shadow-mapSize={[1024, 1024]}
-        shadow-camera-near={1}
-        shadow-camera-far={50}
-        shadow-camera-left={-20}
-        shadow-camera-right={20}
-        shadow-camera-top={20}
-        shadow-camera-bottom={-20}
-      />
-      
+      <TableLights />
       <Floor
         meshRef={floorRef}
         cardSize={cardSize}

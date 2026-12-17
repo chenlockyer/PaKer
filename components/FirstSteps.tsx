@@ -1,253 +1,603 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { dt, goal, initTable, layout, roofX, simulate, support } from '../physics/firstSteps.mjs';
-import { playCollisionSound, playFailureSound, playPlaceSound, playSuccessSound } from '../services/audioService';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { Line } from '@react-three/drei';
+import * as THREE from 'three';
+import { GameViewport } from './GameScene';
+import { TableLights, TableSurface, WindVisual } from './PhysicsWorld';
+import { CardSurface } from './Card';
+import { HeartKing, Crossbow } from './TableFigures';
+import { AppTheme, CardSize } from '../types';
+import {
+  dt,
+  goal,
+  initTable,
+  layout,
+  muzzle,
+  roof,
+  shield,
+  simulate,
+  support,
+  trajectory,
+  valid,
+  safetyRadius,
+} from '../physics/firstSteps.mjs';
+import {
+  playCollisionSound,
+  playFailureSound,
+  playPlaceSound,
+  playSuccessSound,
+} from '../services/audioService';
 
 type Piece = ReturnType<typeof support>;
+type FigureData = {
+  kind: string;
+  face?: number[];
+  upright?: boolean;
+  rank?: string;
+  color?: 'red' | 'black';
+};
 type Result = ReturnType<ReturnType<typeof simulate>['step']>;
-const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(max, n));
-const roof = [support(-roofX, -30), support(roofX, 30)];
+type Point = [number, number, number];
+type Shot = { target: Point; power: number };
+type Options = { stage: number; cards: Piece[]; tilt: number; yaw: number; assist: boolean; slow: boolean };
+const startAim: Shot = { target: [-2.25, 1, 1], power: 0 };
+const charged = (since: number) => Math.min(1, (performance.now() - since) / 850);
+const siegeCamera: Point = [7, 6, 18];
+const siegeTarget: Point = [0, 3, 2];
+const guardCamera: Point = [3.5, 3.7, 8];
+const guardTarget: Point = [0, 1.95, 0];
 
-// Separating-axis test for the thin rotated cards. Never start a test with embedded colliders.
-function overlaps(a: Piece, b: Piece) {
-  const radius = (p: Piece, t: number) =>
-    (p.w * Math.abs(Math.cos(p.angle - t)) + p.h * Math.abs(Math.sin(p.angle - t))) / 2;
-  return [a.angle, b.angle, a.angle + Math.PI / 2, b.angle + Math.PI / 2].every(t =>
-    Math.abs((a.x - b.x) * Math.cos(t) + (a.y - b.y) * Math.sin(t)) < radius(a, t) + radius(b, t) - .001);
+function Figure({ p, ghost = false, blocked = false }: { p: FigureData; ghost?: boolean; blocked?: boolean }) {
+  if (p.kind === 'king') return <HeartKing />;
+  if (p.kind === 'ball')
+    return (
+      <mesh castShadow>
+        <sphereGeometry args={[0.36, 32, 24]} />
+        <meshStandardMaterial color="#ba542e" metalness={0.65} roughness={0.3} />
+      </mesh>
+    );
+  // Flipping the printed face around local axes leaves the thin collider unchanged.
+  const front = p.face ?? [0, 1, 0];
+  return (
+    <mesh
+      castShadow={!ghost}
+      receiveShadow
+      rotation={[0, p.upright ? Math.PI : 0, front[2] < -0.5 ? Math.PI : 0]}
+    >
+      <CardSurface
+        cardSize={CardSize.BRIDGE}
+        data={{ color: p.color ?? 'red', rank: p.rank ?? 'A', role: p.kind === 'shot' ? 'ammo' : undefined }}
+        opacity={ghost ? 0.46 : 1}
+        emissive={blocked ? '#ff1f16' : '#009877'}
+        emissiveIntensity={ghost ? 1 : 0}
+      />
+    </mesh>
+  );
 }
 
-function paintCard(c: CanvasRenderingContext2D, p: Piece, ghost = false, invalid = false) {
-  const { kind, x, y, angle, w, h } = p;
-  c.save();
-  c.translate(x, -y);
-  c.rotate(-angle);
-  c.shadowColor = '#00191388';
-  c.shadowOffsetY = 3;
-  c.shadowBlur = ghost ? 0 : 5;
-  const horizontal = w > h;
-  if (horizontal) c.rotate(Math.PI / 2);
-  const width = horizontal ? h : w, height = horizontal ? w : h;
-  c.beginPath();
-  if (kind === 'ball') c.arc(0, 0, .4, 0, 2 * Math.PI);
-  else c.roundRect(-width/2, -height/2, width, height, .045);
-  c.fillStyle = ghost ? invalid ? '#fb625d99' : '#9affe080' : kind === 'ball' ? '#efad52' : '#fff3d8';
-  c.fill();
-  c.shadowColor = 'transparent';
-  c.strokeStyle = ghost ? invalid ? '#ff8176' : '#abffde' : '#d9b475';
-  c.lineWidth = .018;
-  c.stroke();
-  if (!ghost) {
-    c.fillStyle = kind === 'beam' || kind === 'shot' ? '#23446a' : '#b63738';
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    if (kind === 'king') {
-      c.font = 'bold .35px Georgia';
-      c.fillText('K', 0, -.22);
-      c.fillText('♥', 0, .18);
-    } else if (kind === 'ball') {
-      c.fillStyle = '#fff3ca';
-      c.beginPath(); c.arc(-.12,-.14,.09,0,Math.PI*2); c.fill();
-    } else {
-      c.fillRect(-width*.32, -height*.36, width*.64, height*.72);
-      c.fillStyle = '#fff3d8';
-      c.font = width + 'px Georgia';
-      c.fillText('♦', 0, 0);
-    }
-  }
-  c.restore();
+function Aim({ shot, loaded }: { shot: Shot; loaded: boolean }) {
+  const { velocity } = trajectory(shot.target, shot.power);
+  const [x, y, z] = velocity;
+  const duration = (shot.target[2] - muzzle[2]) / z;
+  const arc: Point[] = Array.from({ length: 24 }, (_, i) => {
+    const t = (duration * i) / 23;
+    return [x * t, muzzle[1] + y * t - 4.905 * t * t, muzzle[2] + z * t];
+  });
+  return (
+    <>
+      <group position={muzzle as Point}>
+        <Crossbow
+          pitch={Math.atan2(y, Math.hypot(x, z))}
+          yaw={Math.atan2(-x, -z)}
+          loaded={loaded}
+          draw={shot.power}
+        />
+      </group>
+      {loaded && (
+        <>
+          <Line points={arc} color="#cc7519" dashed dashSize={0.17} gapSize={0.1} lineWidth={2} />
+          <mesh position={shot.target} renderOrder={10}>
+            <sphereGeometry args={[0.102, 16, 12]} />
+            <meshBasicMaterial color="#f03819" depthTest={false} />
+          </mesh>
+        </>
+      )}
+    </>
+  );
 }
 
-export default function FirstSteps({ zh, onExit, onCampaign, onFree }: {
-  zh: boolean; onExit: () => void; onCampaign: () => void; onFree: () => void;
+function Trial({
+  options,
+  shot,
+  running,
+  result,
+  onShot,
+  onPlace,
+  onEnd,
+}: {
+  options: Options;
+  shot: Shot;
+  running: boolean;
+  result: Result | null;
+  onShot: (shot: Shot) => void;
+  onPlace: (p: Piece | null) => void;
+  onEnd: (r: Result) => void;
 }) {
-  const t = (cn: string, en: string) => zh ? cn : en;
-  const canvas = useRef<HTMLCanvasElement>(null);
+  const { stage, cards, tilt, yaw, assist, slow } = options;
+  const strike = stage < 2;
+  const guides = stage === 2 ? roof : shield;
+  const building = !running && !result;
+  const initial = useMemo(() => layout(stage, cards), [stage, cards]);
+  const models = useRef<THREE.Group[]>([]);
+  const endPose = useRef<ReturnType<typeof simulate>['pose']>([]);
+  const [preview, setPreview] = useState<Piece | null>(null);
+  const [aim, setAim] = useState(shot);
+  const charging = useRef<number | null>(null);
+  const { gl, camera } = useThree();
+  const engine = useRef<ReturnType<typeof simulate> | null>(null);
+  const clock = useRef({ elapsed: 0, slowUntil: 0 });
+  const active = result
+    ? endPose.current
+    : running && strike
+      ? [...initial, trajectory(shot.target, shot.power).shot]
+      : initial;
+
+  useEffect(() => {
+    if (!running) return;
+    const sim = simulate(stage, cards, shot.target, shot.power);
+    clock.current = { elapsed: 0, slowUntil: 0 };
+    engine.current = sim;
+    return () => {
+      engine.current = null;
+      sim.dispose();
+    };
+  }, [running, stage, cards, shot]);
+
+  useFrame((state, delta) => {
+    if (charging.current !== null) {
+      const power = charged(charging.current);
+      if (power !== aim.power) setAim((last) => ({ ...last, power }));
+    }
+    const sim = engine.current;
+    if (!sim) return;
+    const time = clock.current;
+    const now = state.clock.elapsedTime;
+    time.elapsed += Math.min(0.08, delta) * (now < time.slowUntil ? 0.32 : 1);
+    while (time.elapsed >= dt) {
+      time.elapsed -= dt;
+      const r = sim.step();
+      if (r.impact > 0.45) playCollisionSound(r.impact);
+      if (slow && !time.slowUntil && r.fallen >= 4) time.slowUntil = now + 0.95;
+      if (r.done) {
+        endPose.current = sim.pose;
+        engine.current = null;
+        onEnd(r);
+        break;
+      }
+    }
+    sim.pose.forEach((p, i) => {
+      models.current[i]?.position.fromArray(p.position);
+      models.current[i]?.quaternion.fromArray(p.quaternion);
+    });
+  });
+
+  // Raycast in the actual camera view. Aiming at a side wall targets that face in depth.
+  useEffect(() => {
+    if (!building) {
+      setPreview(null);
+      return;
+    }
+    const el = gl.domElement;
+    const ray = new THREE.Raycaster();
+    const plane = new THREE.Plane(new THREE.Vector3(0, strike ? 0 : 1, strike ? 1 : 0), 0);
+    const locate = (e: PointerEvent) => {
+      const rect = el.getBoundingClientRect();
+      ray.setFromCamera(
+        new THREE.Vector2(
+          (2 * (e.clientX - rect.left)) / rect.width - 1,
+          1 - (2 * (e.clientY - rect.top)) / rect.height,
+        ),
+        camera,
+      );
+      const hit = strike
+        ? ray.intersectObjects(models.current.slice(0, initial.length).filter(Boolean), true)[0]?.point
+        : null;
+      return hit ?? ray.ray.intersectPlane(plane, new THREE.Vector3());
+    };
+    const choose = (v: THREE.Vector3) => {
+      if (assist) {
+        // Select the closest projected guide even when looking down from an angle.
+        const dist = (p: Piece) =>
+          new THREE.Vector3()
+            .fromArray(p.position)
+            .project(camera)
+            .setZ(0)
+            .distanceTo(v.clone().project(camera).setZ(0));
+        const available = guides.filter((p) => !cards.includes(p));
+        const closest = available.sort((a, b) => dist(a) - dist(b))[0];
+        if (closest && dist(closest) < 0.52) return closest;
+      }
+      return support(v.x, v.z, tilt, yaw);
+    };
+    const aimPoint = (v: THREE.Vector3): Point => [
+      THREE.MathUtils.clamp(v.x, -6, 6),
+      THREE.MathUtils.clamp(v.y, 0.12, 9),
+      v.z,
+    ];
+    const move = (e: PointerEvent) => {
+      if (e.buttons & 6) {
+        setPreview(null);
+        return;
+      }
+      const v = locate(e);
+      if (!v) return;
+      if (strike) setAim((prev) => ({ ...prev, target: aimPoint(v) }));
+      else setPreview(choose(v));
+    };
+    const down = (e: PointerEvent) => {
+      if (!e.isPrimary || e.button !== 0) return;
+      if (strike) {
+        move(e);
+        charging.current = performance.now();
+        el.setPointerCapture(e.pointerId);
+      } else {
+        const v = locate(e);
+        if (!v) return;
+        const p = choose(v);
+        onPlace(valid(p, cards) ? p : null);
+        setPreview(null);
+      }
+    };
+    const up = (e: PointerEvent) => {
+      if (!e.isPrimary || e.button !== 0 || charging.current === null) return;
+      const power = charged(charging.current);
+      charging.current = null;
+      const v = locate(e);
+      if (!v) {
+        setAim(startAim);
+        return;
+      }
+      const next: Shot = { target: aimPoint(v), power };
+      setAim(next);
+      onShot(next);
+    };
+    const cancel = () => {
+      charging.current = null;
+      setPreview(null);
+      setAim((prev) => ({ ...prev, power: 0 }));
+    };
+    const leave = () => setPreview(null);
+    el.addEventListener('pointermove', move);
+    el.addEventListener('pointerdown', down);
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', cancel);
+    window.addEventListener('blur', cancel);
+    el.addEventListener('pointerleave', leave);
+    return () => {
+      el.removeEventListener('pointermove', move);
+      el.removeEventListener('pointerdown', down);
+      el.removeEventListener('pointerup', up);
+      el.removeEventListener('pointercancel', cancel);
+      window.removeEventListener('blur', cancel);
+      el.removeEventListener('pointerleave', leave);
+    };
+  }, [building, camera, gl, initial, assist, cards, tilt, yaw, strike, guides, onShot, onPlace]);
+
+  return (
+    <>
+      <TableLights />
+      <TableSurface cardSize={CardSize.BRIDGE} />
+      {active.map((p, i) => (
+        <group
+          key={i}
+          ref={(el) => {
+            models.current[i] = el!;
+          }}
+          position={p.position}
+          quaternion={p.quaternion}
+        >
+          <Figure p={p} />
+        </group>
+      ))}
+      {strike ? (
+        <Aim loaded={building} shot={building ? aim : shot} />
+      ) : (
+        <>
+          <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.013, 0]}>
+            <ringGeometry args={[safetyRadius - 0.05, safetyRadius, 64]} />
+            <meshBasicMaterial color="#ba7519" />
+          </mesh>
+          {stage === 3 && <WindVisual strength={0.08} />}
+          {building &&
+            assist &&
+            guides.map(
+              (p, i) =>
+                !cards.includes(p) &&
+                p !== preview && (
+                  <group
+                    key={i}
+                    position={p.position as Point}
+                    quaternion={p.quaternion as [number, number, number, number]}
+                  >
+                    <Figure p={p} ghost />
+                  </group>
+                ),
+            )}
+          {building && preview && cards.length < (stage === 2 ? 2 : 5) && (
+            <group
+              position={preview.position as Point}
+              quaternion={preview.quaternion as [number, number, number, number]}
+            >
+              <Figure p={preview} ghost blocked={!valid(preview, cards)} />
+            </group>
+          )}
+        </>
+      )}
+    </>
+  );
+}
+
+export default function FirstSteps({
+  theme,
+  zh,
+  onExit,
+  onCampaign,
+  onFree,
+}: {
+  theme: AppTheme;
+  zh: boolean;
+  onExit: () => void;
+  onCampaign: () => void;
+  onFree: () => void;
+}) {
+  const t = (cn: string, en: string) => (zh ? cn : en);
   const [ready, setReady] = useState(false);
   const [error, setError] = useState(false);
   const [stage, setStage] = useState(0);
-  const [supports, setSupports] = useState<Piece[]>([]);
+  const [cards, setCards] = useState<Piece[]>([]);
   const [assist, setAssist] = useState(true);
   const [tilt, setTilt] = useState(0);
+  const [yaw, setYaw] = useState(0);
   const [slow, setSlow] = useState(true);
   const [running, setRunning] = useState(false);
   const [result, setResult] = useState<Result | null>(null);
+  const [shot, setShot] = useState(startAim);
   const [status, setStatus] = useState('');
-  const cursor = useRef({ x: -roofX, y: .85, down: -1, visible: false });
-  const endPose = useRef<Piece[]>([]);
-  const shot = useRef({ y: .85, power: .7 });
+  const [view, setView] = useState(0);
   const strike = stage < 2;
   const limit = stage === 2 ? 2 : 5;
-  const titles = zh ? ['一牌摧城', '寻找支点', '保护国王', '风从左边来'] :
-    ['One shot', 'Find the weak spot', 'Protect the King', 'Wind from the left'];
-  const hints = zh ? [
-    '对准左侧支柱，按住蓄力，松开发射。击倒一张即可。',
-    '只有一次机会。试着打地基，让至少 90% 的牌倒下。',
-    '点击绿色斜撑搭屋顶。别让球碰到红桃 K，也别让他倒下或离开金线。',
-    '点击国王左侧搭挡风墙。金线内站稳就能过关，最多用五张牌。',
-  ] : [
-    'Aim at a pillar. Hold to charge, release to fire. Topple one card.',
-    'Hit the base. Topple at least 90% with one shot.',
-    'Click the guides to build a roof. Keep the ball off K and K upright inside the gold lines.',
-    'Build a windbreak to the left. Keep K upright inside the gold lines with up to five cards.',
-  ];
-
+  const titles = zh
+    ? ['一牌摧城', '寻找支点', '保护国王', '风从左边来']
+    : ['One shot', 'Weak point', 'Protect the King', 'West wind'];
+  const hints = zh
+    ? [
+        '双翼城门　·　瞄准两侧支柱，按住左键拉弦，松开发射。击倒一张即可。',
+        '交错高塔　·　只有一张弹药，试着攻破底座，摧毁至少 90%。',
+        '红桃国王　·　用两张斜牌挡开落球。别让球击中国王，也别让他倒下或离开金圈。',
+        '西风哨所　·　风从左侧吹来。在国王的迎风侧搭挡板，让他站在金圈内。',
+      ]
+    : [
+        'Winged gate · Aim at a card, hold to draw, release to fire. Topple one card.',
+        'Twisted keep · Break the base. Topple at least 90% with one shot.',
+        'Shield the King from the ball with two cards. Keep him upright inside the ring.',
+        'Build a windbreak to the left. Keep the King upright in the ring.',
+      ];
   useEffect(() => {
     let active = true;
-    initTable().then(() => active && setReady(true), () => active && setError(true));
-    return () => { active = false; };
+    initTable().then(
+      () => active && setReady(true),
+      () => active && setError(true),
+    );
+    return () => {
+      active = false;
+    };
   }, []);
-
-  function reset(next: number) {
-    setStage(next);
-    setSupports([]);
-    setTilt(0);
-    setAssist(true);
+  function reset(i: number) {
+    setStage(i);
+    setView((n) => n + 1);
+    setCards([]);
     setResult(null);
+    setShot(i === 1 ? { target: [0, 1, 0], power: 0 } : startAim);
     setStatus('');
-    cursor.current = { x: -roofX, y: .85, down: -1, visible: false };
+    setTilt(0);
+    setYaw(0);
+    setAssist(true);
   }
   function start() {
     setResult(null);
+    setStatus('');
     setRunning(true);
   }
-  function candidate() {
-    const x = cursor.current.x;
-    const target = roof[x < 0 ? 0 : 1];
-    const p = assist && stage === 2 && Math.abs(x - target.x) < .85
-      ? target : support(x, tilt);
-    return { p, invalid: layout(stage, supports).some(item => overlaps(item, p)) };
-  }
-  function pointer(e: React.PointerEvent<HTMLCanvasElement>) {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const scale = Math.min(rect.width / 16, rect.height / 7);
-    cursor.current.x = clamp((e.clientX - rect.left - rect.width/2) / scale, -6, 6);
-    cursor.current.y = clamp((rect.bottom - e.clientY) / scale - .65, .28, 6);
-    cursor.current.visible = true;
-  }
-
-  useEffect(() => {
-    if (!ready) return;
-    const el = canvas.current!;
-    const c = el.getContext('2d')!;
-    const simulation = running ? simulate(stage, supports, shot.current.y, shot.current.power) : null;
-    const pieces = result ? endPose.current : simulation?.pose ?? layout(stage, supports);
-    let last = performance.now(), elapsed = 0, slowUntil = 0, frame = 0;
-    function draw(now: number) {
-      const width = el.clientWidth, height = el.clientHeight;
-      const pixel = Math.min(2, devicePixelRatio);
-      if (el.width !== Math.round(width*pixel) || el.height !== Math.round(height*pixel)) {
-        el.width = Math.round(width*pixel); el.height = Math.round(height*pixel);
-      }
-      const unit = Math.min(width/16, height/7) * pixel;
-      if (!unit) { frame = requestAnimationFrame(draw); return; }
-      c.resetTransform();
-      c.clearRect(0, 0, el.width, el.height);
-      c.setTransform(unit, 0, 0, unit, el.width/2, el.height - unit*.65);
-      const pen = cursor.current;
-      let finished = false;
-      if (simulation) {
-        elapsed += Math.min(.08, (now-last)/1000) * (now < slowUntil ? .32 : 1);
-        last = now;
-        while (elapsed >= dt) {
-          elapsed -= dt;
-          const r = simulation.step();
-          if (r.impact > .45) playCollisionSound(r.impact);
-          if (slow && !slowUntil && r.fallen >= 4) slowUntil = now + 950;
-          if (r.done) {
-            finished = true;
-            endPose.current = simulation.pose;
-            setResult(r);
-            setRunning(false);
-            (r.won ? playSuccessSound : playFailureSound)();
-            break;
-          }
-        }
-      }
-      c.fillStyle = '#d8bd7c';
-      c.fillRect(-40, 0, 80, .035);
-      c.fillStyle = '#fff2cb66';
-      for (let x=-16; x<=16; x++) c.fillRect(x*.5, .08, .012, x%2 ? .05 : .12);
-      if (!strike) {
-        c.fillStyle = '#ffd57a';
-        c.fillRect(-.9, 0, 1.8, .08);
-        for (const x of [-.9,.9]) c.fillRect(x, -.28, .03, .3);
-        if (!result && !running && assist && stage === 2) roof.forEach(p => paintCard(c,p,true));
-        if (stage === 3) {
-          c.font = '.5px Georgia'; c.fillStyle = '#abffde';
-          for (let i=0; i<4; i++) c.fillText('⟶  ⟶', -6 + (now/650+i)%2, -1-i*.8);
-        }
-        if (!result && !running && pen.visible && supports.length < limit) {
-          const { p, invalid } = candidate();
-          paintCard(c, p, true, invalid);
-        }
-      } else if (!result && !running) {
-        const power = pen.down < 0 ? 0 : clamp((now-pen.down)/850, 0, 1);
-        c.strokeStyle = '#fff2c399'; c.lineWidth = .025;
-        c.setLineDash([.14,.11]); c.beginPath(); c.moveTo(-6,-pen.y); c.lineTo(6,-pen.y); c.stroke(); c.setLineDash([]);
-        paintCard(c, { kind: 'shot', x: -6.7, y: pen.y, angle: 0, w: 1.35, h: .16 });
-        c.fillStyle = '#f7bd61'; c.fillRect(-7.35,-pen.y+.2,1.3*power,.07);
-      }
-      pieces.forEach(p => paintCard(c, p));
-      if (now < slowUntil) {
-        c.fillStyle = '#ffdfa2'; c.font = '.32px Georgia'; c.fillText('× 0.32', -7, -5.8);
-      }
-      if (!finished) frame = requestAnimationFrame(draw);
+  function place(p: Piece | null) {
+    if (!p) {
+      setStatus(t('位置重叠，请移开一点', 'Position blocked'));
+      return;
     }
-    frame = requestAnimationFrame(draw);
-    return () => { cancelAnimationFrame(frame); simulation?.dispose(); };
-  }, [ready, stage, supports, running, result, slow, tilt, assist]);
+    if (cards.length >= limit) return;
+    setCards([...cards, p]);
+    setStatus('');
+    playPlaceSound();
+  }
+  useEffect(() => {
+    const key = (e: KeyboardEvent) => {
+      if (e.repeat || running || !ready || result || strike) return;
+      if (e.code === 'KeyF' && cards.length) start();
+      if (e.code === 'KeyQ' || e.code === 'KeyE') {
+        setAssist(false);
+        setYaw((y) => (y + (e.code === 'KeyQ' ? -15 : 15) + 360) % 360);
+      }
+      if (e.code === 'KeyZ' && e.ctrlKey) {
+        setCards((prev) => prev.slice(0, -1));
+        setStatus('');
+      }
+    };
+    window.addEventListener('keydown', key);
+    return () => window.removeEventListener('keydown', key);
+  }, [running, ready, result, strike, cards.length]);
 
-  return <main className="quick-table">
-    <header>
-      <button onClick={onExit}>{t('‹ 主菜单', '‹ Menu')}</button>
-      <strong>PaKer　/　{t('三分钟上手', 'Quick play')}</strong>
-      <label><input type="checkbox" disabled={running} checked={slow} onChange={e => setSlow(e.target.checked)} /> {t('连锁慢动作','Slow motion')}</label>
-    </header>
-    <nav>{titles.map((title,i) => <button key={i} disabled={running} aria-pressed={i === stage}
-      onClick={() => reset(i)}>0{i+1}　{title}</button>)}</nav>
-    <p aria-live="polite">{error ? t('牌桌加载失败，请返回重试','Failed to load') : !ready ? t('正在布置牌桌…','Loading…') : stage === 2 && !assist ? t('调整倾角，点击桌面放置。保护国王免受落球冲击。', 'Choose a tilt and click to place. Keep the ball off K.') : hints[stage]}</p>
-    <canvas ref={canvas} aria-label={titles[stage]}
-      onPointerLeave={() => { cursor.current.visible = false; }}
-      onPointerMove={pointer}
-      onPointerCancel={() => { cursor.current.down = -1; }}
-      onPointerDown={e => {
-        if (!ready || running || result || e.button !== 0 || !e.isPrimary) return;
-        pointer(e);
-        if (strike) {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          cursor.current.down = performance.now();
-        } else if (supports.length < limit) {
-          const { p, invalid } = candidate();
-          if (invalid) { setStatus(t('位置重叠，请移开一点','Move away from other cards')); return; }
-          setSupports([...supports, p]); setStatus(''); playPlaceSound();
-        }
-      }}
-      onPointerUp={e => {
-        if (!e.isPrimary || cursor.current.down < 0 || !strike || running) return;
-        pointer(e);
-        shot.current = { y: cursor.current.y, power: clamp((performance.now()-cursor.current.down)/850, 0, 1) };
-        cursor.current.down = -1;
-        start();
-      }} />
-    <footer>
-      {running ? t('观察结构变化…', 'Watch the structure…') : result ? <>
-        <strong>{result.won ? t('过关！','Passed!') : t('再试一次','Try again')}
-          {strike ? '　' + result.fallen + '/' + result.total + ' · ' + result.percent + '%' +
-            (!result.won ? t('　还差 ','　Need ') + ((stage ? Math.ceil(result.total*goal/100) : 1) - result.fallen) + t(' 张',' more') : '')
-            : result.reason === 'hit' ? t('　落球击中了国王','　Ball hit K')
-              : result.reason === 'outside' ? t('　国王离开金线','　Outside the lines')
-              : result.lost ? t('　国王倒下了','　King toppled') : t('　国王安全','　King safe')}</strong>
-        <button onClick={() => setResult(null)}>{strike ? t('重新瞄准','Aim again') : t('回到测试前','Edit')}</button>
-        <button onClick={start}>{t('立即重测','Retest')}</button>
-        {stage < 3 ? <button className="gold" onClick={() => reset(stage+1)}>{result.won ? t('下一关 →','Next →') : t('跳过','Skip')}</button>
-          : <><button className="gold" onClick={onCampaign}>{t('开始战役','Campaign')}</button><button onClick={onFree}>{t('自由搭建','Free build')}</button></>}
-      </> : strike ? <span>{t('上下移动瞄准　·　按住越久，发射越快','Aim vertically · Hold longer for more speed')}</span> : <>
-        <strong>{status || t('用牌 ','Cards ') + supports.length + '/' + limit}</strong>
-        {stage === 2 && <label><input type="checkbox" checked={assist} onChange={e => setAssist(e.target.checked)} /> {t('屋顶吸附','Snap roof')}</label>}
-        <label>{t('倾角','Tilt')} {tilt}° <input type="range" min="-60" max="60" step="5" value={tilt}
-          onChange={e => { setTilt(+e.target.value); setAssist(false); }} /></label>
-        <button disabled={!supports.length} onClick={() => { setStatus(''); setSupports(supports.slice(0,-1)); }}>{t('撤销','Undo')}</button>
-        <button className="gold" disabled={!ready || !supports.length} onClick={start}>{t('开始测试','Test')}</button>
-      </>}
-    </footer>
-  </main>;
+  return (
+    <main className="quick-table">
+      <header>
+        <button onClick={onExit}>{t('‹ 主菜单', '‹ Menu')}</button>
+        <nav>
+          {titles.map((title, i) => (
+            <button key={i} disabled={running} aria-pressed={stage === i} onClick={() => reset(i)}>
+              0{i + 1}　{title}
+            </button>
+          ))}
+        </nav>
+        <label>
+          <input
+            type="checkbox"
+            disabled={running}
+            checked={slow}
+            onChange={(e) => setSlow(e.target.checked)}
+          />
+          {t('连锁慢动作', 'Slow motion')}
+        </label>
+      </header>
+      <div className="trial-view">
+        {ready && (
+          <GameViewport
+            key={view}
+            theme={theme}
+            position={strike ? siegeCamera : guardCamera}
+            target={strike ? siegeTarget : guardTarget}
+          >
+            <Trial
+              options={{ stage, cards, tilt, yaw, assist, slow }}
+              shot={shot}
+              running={running}
+              result={result}
+              onShot={(s) => {
+                setShot(s);
+                start();
+              }}
+              onPlace={place}
+              onEnd={(r) => {
+                setResult(r);
+                setRunning(false);
+                (r.won ? playSuccessSound : playFailureSound)();
+              }}
+            />
+          </GameViewport>
+        )}
+        <p>
+          {error
+            ? t('牌桌加载失败，请返回重试', 'Failed to load')
+            : !ready
+              ? t('正在布置牌桌…', 'Loading…')
+              : hints[stage]}
+        </p>
+        <small>
+          {t(
+            '右键旋转视角　·　滚轮缩放　·　中键平移',
+            'Right drag to orbit · Scroll to zoom · Middle drag to pan',
+          )}
+        </small>
+      </div>
+      <footer aria-live="polite">
+        {running ? (
+          t('观察结构变化…', 'Watch the structure…')
+        ) : result ? (
+          <>
+            <strong>
+              {result.won ? t('过关！', 'Passed!') : t('再试一次', 'Try again')}
+              {strike
+                ? '　' +
+                  result.fallen +
+                  '/' +
+                  result.total +
+                  ' · ' +
+                  result.percent +
+                  '%' +
+                  (!result.won
+                    ? t('　还差 ', '　Need ') +
+                      ((stage ? Math.ceil((result.total * goal) / 100) : 1) - result.fallen) +
+                      t(' 张', ' more')
+                    : '')
+                : result.reason === 'hit'
+                  ? t('　落球击中了国王', '　Ball hit the King')
+                  : result.reason === 'outside'
+                    ? t('　国王离开金圈', '　Outside the ring')
+                    : result.reason
+                      ? t('　国王倒下了', '　King toppled')
+                      : t('　国王安全', '　King safe')}
+            </strong>
+            <button onClick={() => setResult(null)}>
+              {strike ? t('重新瞄准', 'Aim again') : t('回到测试前', 'Edit')}
+            </button>
+            <button onClick={start}>{t('立即重测', 'Retest')}</button>
+            {stage < 3 ? (
+              <button className="gold" onClick={() => reset(stage + 1)}>
+                {result.won ? t('下一关 →', 'Next →') : t('跳过', 'Skip')}
+              </button>
+            ) : (
+              <>
+                <button className="gold" onClick={onCampaign}>
+                  {t('开始战役', 'Campaign')}
+                </button>
+                <button onClick={onFree}>{t('自由搭建', 'Free build')}</button>
+              </>
+            )}
+          </>
+        ) : strike ? (
+          <span>
+            {t(
+              '红点标示瞄准位置　·　弩箭为一张红桃 A　·　按住越久，发射越快',
+              'Red dot marks the aim point · Hold longer for more speed',
+            )}
+          </span>
+        ) : (
+          <>
+            <strong>{status || t('用牌 ', 'Cards ') + cards.length + '/' + limit}</strong>
+            <label>
+              <input type="checkbox" checked={assist} onChange={(e) => setAssist(e.target.checked)} />
+              {t('吸附绿牌', 'Snap guide')}
+            </label>
+            <label>
+              {t('倾角', 'Tilt')} {tilt}°{' '}
+              <input
+                type="range"
+                min="-60"
+                max="60"
+                step="5"
+                value={tilt}
+                onChange={(e) => {
+                  setTilt(+e.target.value);
+                  setAssist(false);
+                }}
+              />
+            </label>
+            <label>
+              {t('朝向', 'Yaw')} {yaw}°{' '}
+              <input
+                type="range"
+                min="0"
+                max="345"
+                step="15"
+                value={yaw}
+                onChange={(e) => {
+                  setYaw(+e.target.value);
+                  setAssist(false);
+                }}
+              />
+            </label>
+            <button
+              disabled={!cards.length}
+              onClick={() => {
+                setStatus('');
+                setCards(cards.slice(0, -1));
+              }}
+            >
+              {t('撤销', 'Undo')}
+            </button>
+            <button className="gold" disabled={!ready || !cards.length} onClick={start}>
+              {t('开始测试 · F', 'Test · F')}
+            </button>
+          </>
+        )}
+      </footer>
+    </main>
+  );
 }

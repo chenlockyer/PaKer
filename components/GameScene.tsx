@@ -334,6 +334,64 @@ const GameScene: React.FC<GameSceneProps> = ({
   onTutorialWorldScreenPoint,
   battle,
 }) => {
+  return (
+    <GameViewport theme={theme} showFps={showFps} enablePan={!battle}>
+      <CameraBridge guide={blueprintGuide} onCameraHintChange={onCameraHintChange} />
+      <TutorialWorldBridge target={tutorialWorldTarget} onScreenPoint={onTutorialWorldScreenPoint} />
+      {battle && <BattleCameraDirector request={battle.cameraRequest} />}
+      {battle && (
+        <BattleArenaView
+          arena={battle.arena}
+          activeSide={battle.activeSide}
+          placingSide={battle.placingSide}
+        />
+      )}
+
+      <PhysicsWorld key={physicsRevision}
+        rotationPreset={rotationPreset}
+        interactionMode={interactionMode}
+        pointerMode={pointerMode}
+        launchPreset={launchPreset}
+        isFreezeMode={isFreezeMode}
+        cards={cards}
+        addCard={addCard}
+        removeCard={removeCard}
+        interactionEnabled={interactionEnabled}
+        placementEnabled={placementEnabled}
+        windStrength={windStrength}
+        onHeightChange={onHeightChange}
+        showTargetGuide={showTargetGuide}
+        targetHeight={targetHeight}
+        cardSize={cardSize}
+        testType={testType}
+        testActive={testActive}
+        weightMass={weightMass}
+        weightDropHeight={weightDropHeight}
+        physicsSettings={physicsSettings}
+        onCardTransformChange={onCardTransformChange}
+        onCardLaunch={onCardLaunch}
+        blueprintGuide={blueprintGuide}
+        onBlueprintPlaceOrigin={onBlueprintPlaceOrigin}
+        onBlueprintProgress={onBlueprintProgress}
+        onBlueprintStepComplete={onBlueprintStepComplete}
+        onBlueprintStepRegression={onBlueprintStepRegression}
+        paused={battle?.paused || countdownPaused}
+        placementGuard={battle?.placementGuard}
+        onPlacementStatus={battle?.onPlacementStatus}
+        canLaunchCard={battle?.canLaunchCard}
+      />
+    </GameViewport>
+  );
+};
+
+export function GameViewport({theme,showFps,enablePan=true,position=[0,8,12],target,children}: {
+  theme: AppTheme;
+  showFps?: boolean;
+  enablePan?: boolean;
+  position?: [number, number, number];
+  target?: [number, number, number];
+  children: React.ReactNode;
+}) {
   const background = theme === 'dark' ? '#171d24' : theme === 'warm' ? '#e9e6df' : '#e4e9ef';
   const nativeDpr = Math.min(window.devicePixelRatio || 1, 1.5);
   const minimumDpr = Math.min(nativeDpr, 0.75);
@@ -356,7 +414,7 @@ const GameScene: React.FC<GameSceneProps> = ({
           shadows
           dpr={renderDpr}
           gl={{ powerPreference: 'high-performance', antialias: true }}
-          camera={{ position: [0, 8, 12], fov: 45 }}
+          camera={{ position, fov: 45 }}
         >
           {showFps && <FrameRate />}
           <PerformanceMonitor
@@ -373,54 +431,11 @@ const GameScene: React.FC<GameSceneProps> = ({
           <Suspense fallback={null}>
             <Sky sunPosition={[100, 20, 100]} />
             <LocalEnvironment />
-            <CameraBridge guide={blueprintGuide} onCameraHintChange={onCameraHintChange} />
-            <TutorialWorldBridge target={tutorialWorldTarget} onScreenPoint={onTutorialWorldScreenPoint} />
-            {battle && <BattleCameraDirector request={battle.cameraRequest} />}
-            {battle && (
-              <BattleArenaView
-                arena={battle.arena}
-                activeSide={battle.activeSide}
-                placingSide={battle.placingSide}
-              />
-            )}
-
-            <PhysicsWorld key={physicsRevision}
-              rotationPreset={rotationPreset}
-              interactionMode={interactionMode}
-              pointerMode={pointerMode}
-              launchPreset={launchPreset}
-              isFreezeMode={isFreezeMode}
-              cards={cards}
-              addCard={addCard}
-              removeCard={removeCard}
-              interactionEnabled={interactionEnabled}
-              placementEnabled={placementEnabled}
-              windStrength={windStrength}
-              onHeightChange={onHeightChange}
-              showTargetGuide={showTargetGuide}
-              targetHeight={targetHeight}
-              cardSize={cardSize}
-              testType={testType}
-              testActive={testActive}
-              weightMass={weightMass}
-              weightDropHeight={weightDropHeight}
-              physicsSettings={physicsSettings}
-              onCardTransformChange={onCardTransformChange}
-              onCardLaunch={onCardLaunch}
-              blueprintGuide={blueprintGuide}
-              onBlueprintPlaceOrigin={onBlueprintPlaceOrigin}
-              onBlueprintProgress={onBlueprintProgress}
-              onBlueprintStepComplete={onBlueprintStepComplete}
-              onBlueprintStepRegression={onBlueprintStepRegression}
-              paused={battle?.paused || countdownPaused}
-              placementGuard={battle?.placementGuard}
-              onPlacementStatus={battle?.onPlacementStatus}
-              canLaunchCard={battle?.canLaunchCard}
-            />
-
+            {children}
             <OrbitControls
               makeDefault
-              enablePan={!battle}
+              enablePan={enablePan}
+              target={target}
               minPolarAngle={0}
               maxPolarAngle={Math.PI / 2 - 0.1}
               dampingFactor={0.05}
